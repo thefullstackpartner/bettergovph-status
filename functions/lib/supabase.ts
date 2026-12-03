@@ -168,12 +168,13 @@ export async function pruneOldDailyStats(
 
 export async function fetchDashboardFromDb(
   env: Env,
-  days: number
+  days: number,
+  slugs?: string[]
 ): Promise<DashboardDbPayload> {
   const supabase = getSupabase(env);
-  const { data, error } = await supabase.rpc('bgovph_get_dashboard', {
-    p_days: days,
-  });
+  const params: { p_days: number; p_slugs?: string[] } = { p_days: days };
+  if (slugs) params.p_slugs = slugs;
+  const { data, error } = await supabase.rpc('bgovph_get_dashboard', params);
   if (error) {
     throw new Error(`bgovph_get_dashboard failed: ${error.message}`);
   }
@@ -225,8 +226,12 @@ export async function fetchAllIncidents(
   env: Env,
   status: 'open' | 'all',
   page = 1,
-  pageSize = 25
+  pageSize = 25,
+  slugs?: string[]
 ) {
+  if (slugs && slugs.length === 0) {
+    return { items: [], total: 0 };
+  }
   const supabase = getSupabase(env);
   const from = (Math.max(1, page) - 1) * pageSize;
   const to = from + pageSize - 1;
@@ -241,6 +246,9 @@ export async function fetchAllIncidents(
 
   if (status === 'open') {
     query = query.is('resolved_at', null);
+  }
+  if (slugs) {
+    query = query.in('monitor_slug', slugs);
   }
 
   const { data, error, count } = await query;

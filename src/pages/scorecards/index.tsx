@@ -9,6 +9,7 @@ import {
   Notice,
   SectionHeader,
 } from '../../components/ui';
+import { useScope } from '../../hooks/useScope';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { getScorecards } from '../../lib/api';
 import { formatMs } from '../../lib/format';
@@ -46,7 +47,11 @@ function formatPct(value: number | null): string {
 }
 
 const ScorecardsPage: FC = () => {
-  useDocumentTitle('Reliability Scorecards | BetterGovPH Status');
+  const { scope } = useScope();
+  useDocumentTitle(
+    'Reliability Scorecards | BetterGovPH Status',
+    'Availability grades, incident counts, and Mean Time to Recovery across monitored Philippine websites.'
+  );
   const [period, setPeriod] = useState<DashboardRange>('30d');
   const [tier, setTier] = useState<DashboardTierFilter>('all');
   const [query, setQuery] = useState('');
@@ -60,7 +65,7 @@ const ScorecardsPage: FC = () => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getScorecards(period, tier)
+    getScorecards(period, tier, scope)
       .then(res => {
         if (!cancelled) {
           setData(res);
@@ -80,7 +85,7 @@ const ScorecardsPage: FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [period, tier]);
+  }, [period, tier, scope]);
 
   const filteredMonitors = useMemo(() => {
     if (!data) return [];
@@ -113,8 +118,8 @@ const ScorecardsPage: FC = () => {
     return list;
   }, [data, query, sortBy]);
 
-  const csvUrl = `/api/scorecards?period=${period}&tier=${tier}&format=csv`;
-  const jsonUrl = `/api/scorecards?period=${period}&tier=${tier}&format=json`;
+  const csvUrl = `/api/scorecards?period=${period}&tier=${tier}&scope=${scope}&format=csv`;
+  const jsonUrl = `/api/scorecards?period=${period}&tier=${tier}&scope=${scope}&format=json`;
 
   return (
     <Container className="py-8">

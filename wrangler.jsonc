@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "triggers": {
-    "crons": ["*/5 * * * *", "0 */6 * * *", "15 16 * * *"]
+    "crons": ["*/10 * * * *", "0 */6 * * *", "15 16 * * *"]
   },
   "assets": {
     "directory": "./dist",

@@ -73,5 +73,15 @@
     "slug": "legislative",
     "name": "Legislative",
     "description": "Senate and House of Representatives portals."
+  },
+  {
+    "slug": "bettergov-core",
+    "name": "BetterGov.ph Core & Civic Tools",
+    "description": "Community-built civic tech portals, APIs, and transparency tools from OpenBayan."
+  },
+  {
+    "slug": "bettergov-lgu",
+    "name": "BetterLGU Portals",
+    "description": "Community-built local government unit portals powered by BetterLGU."
   }
 ]

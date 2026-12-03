@@ -1,6 +1,7 @@
 export type CheckStatus = 'up' | 'degraded' | 'down';
 export type MonitorTier = 'critical' | 'standard';
-export type MonitorSource = 'curated' | 'bettergov-websites';
+export type MonitorSource = 'curated' | 'bettergov-websites' | 'openbayan';
+export type MonitorScope = 'gov' | 'bettergov';
 export type FreshnessStatus = 'fresh' | 'stale' | 'unknown';
 export type FreshnessSignalSource =
   | 'api'

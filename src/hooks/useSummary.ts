@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSummary } from '../lib/api';
-import type { SummaryResponse } from '../types';
+import type { MonitorScope, SummaryResponse } from '../types';
 
-export function useSummary(pollMs = 60_000) {
+export function useSummary(pollMs = 60_000, scope: MonitorScope = 'gov') {
   const [data, setData] = useState<SummaryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
-      const next = await getSummary();
+      const next = await getSummary(scope);
       setData(next);
       setError(null);
     } catch (err) {
@@ -17,7 +17,7 @@ export function useSummary(pollMs = 60_000) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     void reload();

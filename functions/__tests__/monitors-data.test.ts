@@ -12,12 +12,15 @@ describe('monitor data cross-validation', () => {
     }
   });
 
-  it('has unique normalized hostnames across all monitors', () => {
+  it('has unique normalized URLs across all monitors', () => {
     const seen = new Set<string>();
     for (const m of allMonitors) {
-      const host = new URL(m.url).hostname.toLowerCase().replace(/^www\./, '');
-      expect(seen.has(host), `Duplicate host: ${host}`).toBe(false);
-      seen.add(host);
+      const parsed = new URL(m.url);
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
+      const key = `${host}${pathname}${parsed.search}`;
+      expect(seen.has(key), `Duplicate URL: ${key}`).toBe(false);
+      seen.add(key);
     }
   });
 

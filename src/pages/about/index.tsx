@@ -43,7 +43,10 @@ const AGENT_LINKS = [
 ];
 
 const AboutPage: FC = () => {
-  useDocumentTitle('About & Methodology | BetterGovPH Status');
+  useDocumentTitle(
+    'About & Methodology | BetterGovPH Status',
+    'How BetterGovPH Status monitors uptime, latency, content freshness, and reliability for Philippine websites.'
+  );
   const { hash } = useLocation();
 
   useEffect(() => {

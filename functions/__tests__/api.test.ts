@@ -137,4 +137,31 @@ describe('Worker Hono API', () => {
     expect(body.counts.total).toBeGreaterThan(0);
     expect(body.counts.openIncidents).toBe(0);
   });
+
+  it('scopes /api/summary between gov and bettergov monitors', async () => {
+    vi.spyOn(supabase, 'fetchSummaryFromDb').mockResolvedValue({
+      states: [],
+      u24: [],
+      bars: [],
+      hourly: [],
+      openIncidents: 0,
+    });
+
+    const govRes = await app.request('/api/summary?scope=gov', {}, baseEnv);
+    const bgRes = await app.request('/api/summary?scope=bettergov', {}, baseEnv);
+    expect(govRes.status).toBe(200);
+    expect(bgRes.status).toBe(200);
+
+    const govBody = (await govRes.json()) as {
+      monitors: Array<{ source: string }>;
+    };
+    const bgBody = (await bgRes.json()) as {
+      monitors: Array<{ source: string }>;
+    };
+
+    expect(govBody.monitors.length).toBeGreaterThan(0);
+    expect(bgBody.monitors.length).toBeGreaterThan(0);
+    expect(govBody.monitors.every(m => m.source !== 'openbayan')).toBe(true);
+    expect(bgBody.monitors.every(m => m.source === 'openbayan')).toBe(true);
+  });
 });

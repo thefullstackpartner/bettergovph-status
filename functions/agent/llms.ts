@@ -15,7 +15,7 @@ function intro(): string {
   const s = siteStats();
   return `# ${SITE_NAME}
 
-> Volunteer-run, open-source uptime, latency and content-freshness monitor for ${s.total} Philippine government websites and online services across ${s.categories} categories. ${s.critical} high-traffic citizen portals (BIR, SSS, PhilHealth, Pag-IBIG, PSA, DFA, LTO, eGovPH, …) are checked every 5 minutes; ${s.standard} agency, SUC and embassy sites every 15 minutes, from Cloudflare's edge. All data is public, read-only and needs no authentication.
+> Volunteer-run, open-source uptime, latency and content-freshness monitor for ${s.total} Philippine government websites and BetterGov.ph civic projects across ${s.categories} categories. ${s.critical} critical portals (BIR, SSS, PhilHealth, Pag-IBIG, PSA, DFA, LTO, eGovPH, BetterGov.ph, …) are checked every 10 minutes; ${s.standard} agency, SUC, embassy and BetterLGU sites every 30 minutes, from Cloudflare's edge. All data is public, read-only and needs no authentication.
 
 Key facts for agents:
 
@@ -45,7 +45,7 @@ export function buildLlmsTxt(site: string): string {
 ## JSON API
 
 - [OpenAPI 3.1 specification](${site}/api/openapi.json): machine-readable contract for every public endpoint (use for tool/function calling)
-- [Monitors (lite, filterable)](${site}/api/monitors?view=lite): current status of all monitors; filter with \`status=down,degraded\`, \`category=health\`, \`tier=critical\`, \`q=philhealth\`
+- [Monitors (lite, filterable)](${site}/api/monitors?view=lite): current status of all monitors; filter with \`scope=gov|bettergov|all\`, \`status=down,degraded\`, \`category=health\`, \`tier=critical\`, \`q=philhealth\`
 - [Monitor detail](${site}/api/monitors/{slug}): one monitor with 90-day bars, recent incidents and freshness events
 - [Monitor history](${site}/api/monitors/{slug}/history?range=24h): raw check points (\`24h\`, \`7d\`, \`30d\`) or daily rollups (\`90d\`)
 - [Incidents](${site}/api/incidents?status=open): paginated incident list (25 per page)

@@ -4,6 +4,7 @@ import type {
   DashboardTierFilter,
   MonitorDetailResponse,
   MonitorHistoryResponse,
+  MonitorScope,
   ScorecardsResponse,
   SummaryResponse,
 } from '../types';
@@ -16,8 +17,10 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function getSummary(): Promise<SummaryResponse> {
-  return fetchJson<SummaryResponse>('/api/summary');
+export function getSummary(scope: MonitorScope = 'gov'): Promise<SummaryResponse> {
+  return fetchJson<SummaryResponse>(
+    `/api/summary?scope=${encodeURIComponent(scope)}`
+  );
 }
 
 export function getMonitorDetail(slug: string): Promise<MonitorDetailResponse> {
@@ -35,7 +38,11 @@ export function getMonitorHistory(
   );
 }
 
-export function getIncidents(status: 'open' | 'all', page = 1) {
+export function getIncidents(
+  status: 'open' | 'all',
+  page = 1,
+  scope: MonitorScope = 'gov'
+) {
   return fetchJson<{
     items: Array<{
       id: number;
@@ -49,23 +56,27 @@ export function getIncidents(status: 'open' | 'all', page = 1) {
     total: number;
     page: number;
     pageSize: number;
-  }>(`/api/incidents?status=${status}&page=${page}`);
+  }>(
+    `/api/incidents?status=${status}&page=${page}&scope=${encodeURIComponent(scope)}`
+  );
 }
 
 export function getDashboard(
   range: DashboardRange,
-  tier: DashboardTierFilter
+  tier: DashboardTierFilter,
+  scope: MonitorScope = 'gov'
 ): Promise<DashboardResponse> {
   return fetchJson<DashboardResponse>(
-    `/api/dashboard?range=${encodeURIComponent(range)}&tier=${encodeURIComponent(tier)}`
+    `/api/dashboard?range=${encodeURIComponent(range)}&tier=${encodeURIComponent(tier)}&scope=${encodeURIComponent(scope)}`
   );
 }
 
 export function getScorecards(
   period: DashboardRange,
-  tier: DashboardTierFilter
+  tier: DashboardTierFilter,
+  scope: MonitorScope = 'gov'
 ): Promise<ScorecardsResponse> {
   return fetchJson<ScorecardsResponse>(
-    `/api/scorecards?period=${encodeURIComponent(period)}&tier=${encodeURIComponent(tier)}`
+    `/api/scorecards?period=${encodeURIComponent(period)}&tier=${encodeURIComponent(tier)}&scope=${encodeURIComponent(scope)}`
   );
 }

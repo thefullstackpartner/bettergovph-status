@@ -1,6 +1,10 @@
 import type { Context } from 'hono';
-import type { Env } from '../types';
-import { categories, enabledMonitors } from '../lib/monitors';
+import type { Env, MonitorScope } from '../types';
+import {
+  categories,
+  getMonitorsByScope,
+  parseMonitorScope,
+} from '../lib/monitors';
 import {
   fetchDashboardFromDb,
   type DashboardDbPayload,
@@ -40,7 +44,8 @@ export function parseDashboardTier(
 export function buildDashboardPayload(
   dbData: DashboardDbPayload,
   range: DashboardRange,
-  tier: DashboardTierFilter
+  tier: DashboardTierFilter,
+  scope: MonitorScope | 'all' = 'all'
 ) {
   const categoryMap = new Map(categories.map(c => [c.slug, c]));
   const dbMonitorMap = new Map(
@@ -50,7 +55,7 @@ export function buildDashboardPayload(
     (dbData.incidents?.byMonitor ?? []).map(i => [i.monitor_slug, i.count])
   );
 
-  const scopedMonitors = enabledMonitors.filter(
+  const scopedMonitors = getMonitorsByScope(scope).filter(
     m => tier === 'all' || m.tier === tier
   );
 
@@ -272,11 +277,12 @@ export function buildDashboardPayload(
 export async function onDashboardRequest(c: Context<{ Bindings: Env }>) {
   const range = parseDashboardRange(c.req.query('range'));
   const tier = parseDashboardTier(c.req.query('tier'));
+  const scope = parseMonitorScope(c.req.query('scope'));
   const days = RANGE_DAYS[range];
 
   // Check Cloudflare edge cache when available so repeat requests use 0 Supabase egress
   const cacheKey = new Request(
-    `https://cache.local/api/dashboard?range=${range}&tier=${tier}`,
+    `https://cache.local/api/dashboard?range=${range}&tier=${tier}&scope=${scope}`,
     { method: 'GET' }
   );
   let edgeCache: Cache | undefined;
@@ -292,8 +298,12 @@ export async function onDashboardRequest(c: Context<{ Bindings: Env }>) {
     edgeCache = undefined;
   }
 
-  const dbData = await fetchDashboardFromDb(c.env, days);
-  const payload = buildDashboardPayload(dbData, range, tier);
+  const scopeSlugs =
+    scope === 'all' ? undefined : getMonitorsByScope(scope).map(m => m.slug);
+  const dbData = scopeSlugs
+    ? await fetchDashboardFromDb(c.env, days, scopeSlugs)
+    : await fetchDashboardFromDb(c.env, days);
+  const payload = buildDashboardPayload(dbData, range, tier, scope);
 
   const response = c.json(payload, 200, {
     'Cache-Control': CACHE_CONTROL_HEADER,

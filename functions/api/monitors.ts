@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { Env } from '../types';
-import { getMonitorBySlug } from '../lib/monitors';
+import { getMonitorBySlug, parseMonitorScope } from '../lib/monitors';
 import {
   filterMonitors,
   parseMonitorFilter,
@@ -22,7 +22,8 @@ import {
  * - q=text         case-insensitive match on name/agency/department/slug/url
  */
 export async function onMonitorsRequest(c: Context<{ Bindings: Env }>) {
-  const snapshot = await getSummarySnapshot(c.env);
+  const scope = parseMonitorScope(c.req.query('scope'));
+  const snapshot = await getSummarySnapshot(c.env, scope);
   const filter = parseMonitorFilter((key) => c.req.query(key));
   const filtered = filterMonitors(snapshot.monitors, filter);
   const monitors =

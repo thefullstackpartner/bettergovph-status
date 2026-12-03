@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useScope } from '../../hooks/useScope';
 import { Container } from '../ui';
 import { cn } from '../../lib/utils';
 
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
 
 const PrimaryNav: FC = () => {
   const { pathname } = useLocation();
+  const { scopedHref } = useScope();
 
   return (
     <nav className="border-t border-ed-rule bg-white max-lg:hidden" aria-label="Primary">
@@ -28,7 +30,7 @@ const PrimaryNav: FC = () => {
           return (
             <Link
               key={item.href}
-              to={item.href}
+              to={scopedHref(item.href)}
               className={cn(
                 'inline-flex items-center whitespace-nowrap px-5 py-3 font-serif-ed text-base font-semibold text-ed-ink-2 no-underline transition-colors hover:bg-ed-navy-tint hover:text-ed-navy',
                 active && 'bg-ed-navy-tint text-ed-navy'

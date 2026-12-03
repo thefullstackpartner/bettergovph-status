@@ -28,6 +28,14 @@ const slugParam = {
   schema: { type: 'string', pattern: '^[a-z0-9-]+$' },
 };
 
+const scopeParam = {
+  name: 'scope',
+  in: 'query',
+  description:
+    'Filter monitors by ecosystem: `gov` (Philippine government websites), `bettergov` (BetterGov.ph / OpenBayan projects), or `all` (default).',
+  schema: { type: 'string', enum: ['all', 'gov', 'bettergov'], default: 'all' },
+};
+
 const statusEnum = ['up', 'degraded', 'down', 'unknown'];
 
 const bar = (timeField: 'day' | 'hour'): Schema => ({
@@ -159,6 +167,7 @@ export function buildOpenApiSpec(site: string): Schema {
                 'Case-insensitive text search over name, agency, department, slug and URL.',
               schema: { type: 'string', maxLength: 100 },
             },
+            scopeParam,
           ],
           responses: {
             '200': {
@@ -273,6 +282,7 @@ export function buildOpenApiSpec(site: string): Schema {
               in: 'query',
               schema: { type: 'integer', minimum: 1, default: 1 },
             },
+            scopeParam,
           ],
           responses: {
             '200': {
@@ -301,6 +311,7 @@ export function buildOpenApiSpec(site: string): Schema {
           summary: 'Full status snapshot (large)',
           description:
             'Overall counts, categories and every monitor including 90-day and 24-hour bars. Several hundred KB; prefer /api/monitors?view=lite or /status.md.',
+          parameters: [scopeParam],
           responses: {
             '200': {
               description: 'Snapshot',
@@ -347,6 +358,7 @@ export function buildOpenApiSpec(site: string): Schema {
                 default: 'all',
               },
             },
+            scopeParam,
           ],
           responses: {
             '200': {
@@ -390,6 +402,7 @@ export function buildOpenApiSpec(site: string): Schema {
                 default: 'json',
               },
             },
+            scopeParam,
           ],
           responses: {
             '200': {
@@ -438,6 +451,7 @@ export function buildOpenApiSpec(site: string): Schema {
               in: 'query',
               schema: { type: 'integer', minimum: 1, default: 1 },
             },
+            scopeParam,
           ],
           responses: { '200': respRef('Markdown') },
         },

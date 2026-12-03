@@ -18,6 +18,7 @@ import {
   StatusPill,
   UptimeBars,
 } from '../../components/status';
+import { useScope } from '../../hooks/useScope';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useMonitorHistory } from '../../hooks/useMonitorHistory';
 import { getMonitorDetail } from '../../lib/api';
@@ -39,6 +40,7 @@ const CATEGORIES_BY_SLUG = new Map(
 );
 
 const MonitorDetailPage: FC = () => {
+  const { scopedHref } = useScope();
   const { slug } = useParams<{ slug: string }>();
   const [detail, setDetail] = useState<MonitorDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,8 +54,11 @@ const MonitorDetailPage: FC = () => {
 
   useDocumentTitle(
     detail?.monitor
-      ? `${detail.monitor.name} | BetterGovPH Status`
-      : 'Monitor Detail | BetterGovPH Status'
+      ? `${detail.monitor.name} Uptime & Status | BetterGovPH Status`
+      : 'Monitor Detail | BetterGovPH Status',
+    detail?.monitor
+      ? `Live uptime, response latency, and incident history for ${detail.monitor.name}.`
+      : undefined
   );
 
   useEffect(() => {
@@ -98,7 +103,7 @@ const MonitorDetailPage: FC = () => {
   return (
     <Container narrow className="py-8">
       <Link
-        to="/"
+        to={scopedHref('/')}
         className="mb-6 inline-flex items-center gap-1.5 font-sans-ed text-sm font-medium text-ed-navy no-underline hover:underline"
       >
         <ArrowLeftIcon size={14} />

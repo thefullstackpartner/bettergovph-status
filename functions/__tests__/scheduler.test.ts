@@ -24,13 +24,13 @@ const sample: MonitorDefinition[] = [
 ];
 
 describe('scheduler tiering and batching', () => {
-  it('selects only critical monitors off the 15-minute mark', () => {
-    const due = selectDueMonitors(sample, new Date('2026-11-24T00:05:00Z'));
+  it('selects only critical monitors off the 30-minute mark', () => {
+    const due = selectDueMonitors(sample, new Date('2026-11-24T00:10:00Z'));
     expect(due.map(m => m.slug)).toEqual(['crit-1']);
   });
 
-  it('selects both critical and standard monitors on the 15-minute mark', () => {
-    const due = selectDueMonitors(sample, new Date('2026-11-24T00:15:00Z'));
+  it('selects both critical and standard monitors on the 30-minute mark', () => {
+    const due = selectDueMonitors(sample, new Date('2026-11-24T00:30:00Z'));
     expect(due.map(m => m.slug)).toEqual(['crit-1', 'std-1']);
   });
 

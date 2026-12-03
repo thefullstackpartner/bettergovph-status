@@ -1,6 +1,10 @@
 import type { Context } from 'hono';
-import type { Env } from '../types';
-import { categories, enabledMonitors } from '../lib/monitors';
+import type { Env, MonitorScope } from '../types';
+import {
+  categories,
+  getMonitorsByScope,
+  parseMonitorScope,
+} from '../lib/monitors';
 import {
   fetchScorecardsFromDb,
   type ScorecardsDbPayload,
@@ -114,13 +118,16 @@ export interface ScorecardCategoryRow {
 export function buildScorecardsPayload(
   dbData: ScorecardsDbPayload,
   period: ScorecardPeriod,
-  tier: ScorecardTier
+  tier: ScorecardTier,
+  scope: MonitorScope | 'all' = 'all'
 ) {
   const categoryMap = new Map(categories.map(c => [c.slug, c]));
   const statsBySlug = new Map(dbData.monitors.map(m => [m.monitor_slug, m]));
   const incBySlug = new Map(dbData.incidents.map(i => [i.monitor_slug, i]));
 
-  const scoped = enabledMonitors.filter(m => tier === 'all' || m.tier === tier);
+  const scoped = getMonitorsByScope(scope).filter(
+    m => tier === 'all' || m.tier === tier
+  );
 
   const monitors: ScorecardMonitorRow[] = scoped.map(m => {
     const st = statsBySlug.get(m.slug);
@@ -343,10 +350,11 @@ export function scorecardsToCsv(
 export async function onScorecardsRequest(c: Context<{ Bindings: Env }>) {
   const period = parseScorecardPeriod(c.req.query('period'));
   const tier = parseScorecardTier(c.req.query('tier'));
+  const scope = parseMonitorScope(c.req.query('scope'));
   const format = c.req.query('format') === 'csv' ? 'csv' : 'json';
 
   const dbData = await fetchScorecardsFromDb(c.env, PERIOD_DAYS[period]);
-  const payload = buildScorecardsPayload(dbData, period, tier);
+  const payload = buildScorecardsPayload(dbData, period, tier, scope);
 
   if (format === 'csv') {
     const csv = scorecardsToCsv(payload.monitors);

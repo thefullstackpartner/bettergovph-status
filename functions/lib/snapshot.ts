@@ -1,4 +1,10 @@
-import type { Env, FreshnessSignalSource, FreshnessStatus } from '../types';
+import type {
+  Env,
+  FreshnessSignalSource,
+  FreshnessStatus,
+  MonitorScope,
+  MonitorSource,
+} from '../types';
 import { computeFreshnessStatus, getFreshnessStaleDays } from './freshness';
 import {
   type MaintenanceWindow,
@@ -7,7 +13,11 @@ import {
   getMonitorMaintenance,
   getUpcomingMaintenances,
 } from './maintenance';
-import { categories, enabledMonitors } from './monitors';
+import {
+  categories,
+  getCategoriesByScope,
+  getMonitorsByScope,
+} from './monitors';
 import { fetchSummaryFromDb } from './supabase';
 
 export interface MonitorFreshnessSummary {
@@ -49,7 +59,7 @@ export interface SummarySnapshot {
     category: string;
     url: string;
     tier: 'critical' | 'standard';
-    source: 'curated' | 'bettergov-websites';
+    source: MonitorSource;
     status: 'up' | 'degraded' | 'down' | 'unknown';
     lastCheckedAt: string | null;
     lastHttpStatus: number | null;
@@ -81,10 +91,15 @@ export interface SummarySnapshot {
   }>;
 }
 
-export async function buildSummarySnapshot(env: Env): Promise<SummarySnapshot> {
+export async function buildSummarySnapshot(
+  env: Env,
+  scope: MonitorScope | 'all' = 'all'
+): Promise<SummarySnapshot> {
   const dbData = await fetchSummaryFromDb(env);
   const staleAfterDays = getFreshnessStaleDays(env);
   const now = new Date();
+  const scopedMonitors = getMonitorsByScope(scope);
+  const scopedCategories = getCategoriesByScope(scope);
 
   const stateBySlug = new Map(dbData.states.map(s => [s.monitor_slug, s]));
   const u24BySlug = new Map(dbData.u24.map(u => [u.monitor_slug, u]));
@@ -103,9 +118,13 @@ export async function buildSummarySnapshot(env: Env): Promise<SummarySnapshot> {
   let freshnessMonitored = 0;
   let fresh = 0;
   let stale = 0;
+  let scopedOpenIncidents = 0;
 
-  const monitors = enabledMonitors.map(m => {
+  const monitors = scopedMonitors.map(m => {
     const st = stateBySlug.get(m.slug);
+    if (st?.open_incident_id !== null && st?.open_incident_id !== undefined) {
+      scopedOpenIncidents++;
+    }
     const u24 = u24BySlug.get(m.slug);
     const bars = barsBySlug.get(m.slug) ?? [];
     const hourly = hourlyBySlug.get(m.slug) ?? [];
@@ -178,12 +197,13 @@ export async function buildSummarySnapshot(env: Env): Promise<SummarySnapshot> {
       degraded,
       down,
       unknown,
-      openIncidents: dbData.openIncidents,
+      openIncidents:
+        scope === 'all' ? dbData.openIncidents : scopedOpenIncidents,
       freshnessMonitored,
       fresh,
       stale,
     },
-    categories,
+    categories: scopedCategories,
     maintenances: {
       active: getActiveMaintenances(now),
       upcoming: getUpcomingMaintenances(now),
@@ -192,6 +212,9 @@ export async function buildSummarySnapshot(env: Env): Promise<SummarySnapshot> {
   };
 }
 
-export async function getSummarySnapshot(env: Env): Promise<SummarySnapshot> {
-  return buildSummarySnapshot(env);
+export async function getSummarySnapshot(
+  env: Env,
+  scope: MonitorScope | 'all' = 'all'
+): Promise<SummarySnapshot> {
+  return buildSummarySnapshot(env, scope);
 }

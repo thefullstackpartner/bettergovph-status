@@ -13,6 +13,7 @@ import {
   MonitorRow,
   OverallBanner,
 } from '../components/status';
+import { useScope } from '../hooks/useScope';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSummary } from '../hooks/useSummary';
 import { SUGGEST_PORTAL_URL } from '../lib/links';
@@ -20,8 +21,16 @@ import { SUGGEST_PORTAL_URL } from '../lib/links';
 const PAGE_SIZE = 25;
 
 const Home: FC = () => {
-  useDocumentTitle('BetterGovPH Status | Philippine Government Service Uptime');
-  const { data, loading, error } = useSummary();
+  const { scope } = useScope();
+  useDocumentTitle(
+    scope === 'bettergov'
+      ? 'BetterGov Projects Status | BetterGovPH Status'
+      : 'BetterGovPH Status — Uptime & Reliability Monitor for Philippine Websites',
+    scope === 'bettergov'
+      ? 'Live uptime and latency monitoring for BetterGov.ph and OpenBayan civic tech projects.'
+      : 'Live uptime, latency, and incident monitoring for Philippine government portals and essential civic websites for Filipinos.'
+  );
+  const { data, loading, error } = useSummary(60_000, scope);
   const [searchParams, setSearchParams] = useSearchParams();
   const [granularity, setGranularity] = useState<'hourly' | 'daily'>('hourly');
 

@@ -4,6 +4,7 @@ import type {
   DashboardRange,
   DashboardResponse,
   DashboardTierFilter,
+  MonitorScope,
 } from '../types';
 
 export interface UseDashboardResult {
@@ -14,7 +15,8 @@ export interface UseDashboardResult {
 
 export function useDashboard(
   range: DashboardRange,
-  tier: DashboardTierFilter
+  tier: DashboardTierFilter,
+  scope: MonitorScope = 'gov'
 ): UseDashboardResult {
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +25,7 @@ export function useDashboard(
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getDashboard(range, tier)
+    getDashboard(range, tier, scope)
       .then(res => {
         if (!cancelled) {
           setData(res);
@@ -44,7 +46,7 @@ export function useDashboard(
     return () => {
       cancelled = true;
     };
-  }, [range, tier]);
+  }, [range, tier, scope]);
 
   return { data, loading, error };
 }

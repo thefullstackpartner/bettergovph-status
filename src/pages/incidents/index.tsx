@@ -3,17 +3,22 @@ import { RssIcon } from 'lucide-react';
 import {
   Button,
   Container,
+  Eyebrow,
   Notice,
   Pagination,
-  SectionHeader,
 } from '../../components/ui';
 import { IncidentCard } from '../../components/status';
+import { useScope } from '../../hooks/useScope';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { getIncidents } from '../../lib/api';
 import type { Incident } from '../../types';
 
 const IncidentsPage: FC = () => {
-  useDocumentTitle('Incidents | BetterGovPH Status');
+  const { scope } = useScope();
+  useDocumentTitle(
+    'Service Incidents & Outage History | BetterGovPH Status',
+    'Active outages and historical incident log for monitored Philippine government portals and civic websites.'
+  );
   const [filter, setFilter] = useState<'all' | 'open'>('all');
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<Incident[]>([]);
@@ -24,7 +29,7 @@ const IncidentsPage: FC = () => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    getIncidents(filter, page)
+    getIncidents(filter, page, scope)
       .then(res => {
         if (!cancelled) {
           setItems(res.items);
@@ -45,18 +50,22 @@ const IncidentsPage: FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [filter, page]);
+  }, [filter, page, scope]);
 
   const totalPages = Math.max(1, Math.ceil(total / 25));
 
   return (
     <Container narrow className="py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <SectionHeader
-          label="Incident History"
-          meta={`${total} total`}
-          className="mb-0"
-        />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Eyebrow tone="navy">Outage Log</Eyebrow>
+          <h1 className="mt-1 font-serif-ed text-3xl font-bold text-ed-ink max-md:text-2xl">
+            Service Incidents &amp; Outage History
+          </h1>
+          <p className="mt-1 font-mono-ed text-xs text-ed-ink-4">
+            {total} total recorded
+          </p>
+        </div>
         <div className="flex gap-2">
           <Button
             size="sm"

@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Footer, Masthead } from './components/layout';
 import { Container } from './components/ui';
+import { ScopeProvider } from './context/ScopeContext';
 import Home from './pages/Home';
 import MonitorDetailPage from './pages/monitors/[slug]';
 import IncidentsPage from './pages/incidents';
@@ -14,7 +15,8 @@ const DashboardPage = lazy(() => import('./pages/dashboard'));
 export function App() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-ed-paper text-ed-ink">
+      <ScopeProvider>
+        <div className="flex min-h-screen flex-col bg-ed-paper text-ed-ink">
         <Masthead />
         <main className="flex-1">
           <Suspense
@@ -39,7 +41,8 @@ export function App() {
           </Suspense>
         </main>
         <Footer />
-      </div>
+        </div>
+      </ScopeProvider>
     </BrowserRouter>
   );
 }

@@ -9,6 +9,7 @@ import {
   MonitorLeaderboard,
 } from '../../components/dashboard';
 import { Button, Container, Eyebrow, Notice } from '../../components/ui';
+import { useScope } from '../../hooks/useScope';
 import { useDashboard } from '../../hooks/useDashboard';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useSummary } from '../../hooks/useSummary';
@@ -29,14 +30,20 @@ const TIERS: Array<{ value: DashboardTierFilter; label: string }> = [
 ];
 
 const DashboardPage: FC = () => {
-  useDocumentTitle('Analytics Dashboard | BetterGovPH Status');
+  const { scope } = useScope();
+  useDocumentTitle(
+    scope === 'bettergov'
+      ? 'BetterGov Projects Dashboard | BetterGovPH Status'
+      : 'Performance & Reliability Dashboard | BetterGovPH Status',
+    'Category comparisons, uptime reliability trends, and latency metrics across monitored Philippine websites.'
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [range, setRange] = useState<DashboardRange>('30d');
   const [tier, setTier] = useState<DashboardTierFilter>('all');
   const selectedCategory = searchParams.get('category') ?? 'all';
 
-  const { data, loading, error } = useDashboard(range, tier);
-  const { data: summary } = useSummary();
+  const { data, loading, error } = useDashboard(range, tier, scope);
+  const { data: summary } = useSummary(60_000, scope);
 
   const initialCategoryRef = useRef(searchParams.get('category'));
   useEffect(() => {

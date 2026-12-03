@@ -12,6 +12,7 @@ import { recordChecks, recordFreshness } from './supabase';
 
 export const BATCH_SIZE = 16;
 export const FRESHNESS_BATCH_SIZE = 8;
+export const MAX_QUEUE_SEND_BATCH = 100;
 
 export function selectDueMonitors(
   monitors: MonitorDefinition[],
@@ -23,7 +24,7 @@ export function selectDueMonitors(
     return monitors.filter(m => m.tier === tierFilter);
   }
   const minute = now.getUTCMinutes();
-  const includeStandard = minute % 15 === 0;
+  const includeStandard = minute % 30 === 0;
   return monitors.filter(m => m.tier === 'critical' || includeStandard);
 }
 
@@ -110,9 +111,10 @@ export async function runCycle(
   );
 
   if (env.CHECK_QUEUE) {
-    await env.CHECK_QUEUE.sendBatch(
-      batches.map(slugs => ({ body: { slugs } }))
-    );
+    const messages = batches.map(slugs => ({ body: { slugs } }));
+    for (const group of chunkArray(messages, MAX_QUEUE_SEND_BATCH)) {
+      await env.CHECK_QUEUE.sendBatch(group);
+    }
     return {
       mode: 'queue',
       scheduledCount: due.length,
@@ -192,9 +194,12 @@ export async function runFreshnessCycle(
   );
 
   if (env.CHECK_QUEUE) {
-    await env.CHECK_QUEUE.sendBatch(
-      batches.map(slugs => ({ body: { slugs, kind: 'freshness' as const } }))
-    );
+    const messages = batches.map(slugs => ({
+      body: { slugs, kind: 'freshness' as const },
+    }));
+    for (const group of chunkArray(messages, MAX_QUEUE_SEND_BATCH)) {
+      await env.CHECK_QUEUE.sendBatch(group);
+    }
     return {
       mode: 'queue',
       scheduledCount: due.length,

@@ -1,5 +1,7 @@
 export type CheckStatus = 'up' | 'degraded' | 'down';
 export type MonitorTier = 'critical' | 'standard';
+export type MonitorSource = 'curated' | 'bettergov-websites' | 'openbayan';
+export type MonitorScope = 'gov' | 'bettergov';
 export type FreshnessStatus = 'fresh' | 'stale' | 'unknown';
 export type FreshnessSignalSource =
   | 'api'
@@ -24,7 +26,7 @@ export interface MonitorDefinition {
   degradedMs?: number;
   expectedKeyword?: string;
   forbiddenKeywords?: string[];
-  source?: 'curated' | 'bettergov-websites';
+  source?: MonitorSource;
   enabled?: boolean;
   freshnessEnabled?: boolean;
 }
