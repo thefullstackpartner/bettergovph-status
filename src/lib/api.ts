@@ -1,10 +1,14 @@
 import type {
+  CitizenReportSummary,
+  CreateSubscriptionPayload,
+  CreateSubscriptionResponse,
   DashboardRange,
   DashboardResponse,
   DashboardTierFilter,
   MonitorDetailResponse,
   MonitorHistoryResponse,
   MonitorScope,
+  ReportCategory,
   ScorecardsResponse,
   SummaryResponse,
 } from '../types';
@@ -79,4 +83,66 @@ export function getScorecards(
   return fetchJson<ScorecardsResponse>(
     `/api/scorecards?period=${encodeURIComponent(period)}&tier=${encodeURIComponent(tier)}&scope=${encodeURIComponent(scope)}`
   );
+}
+
+export async function submitCitizenReport(
+  slug: string,
+  category: ReportCategory,
+  turnstileToken?: string
+): Promise<{ ok: boolean; citizenReports: CitizenReportSummary }> {
+  const res = await fetch(
+    `/api/monitors/${encodeURIComponent(slug)}/report`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category, turnstileToken }),
+    }
+  );
+  const data = (await res.json()) as {
+    ok?: boolean;
+    citizenReports?: CitizenReportSummary;
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error ?? `Request failed (${res.status})`);
+  }
+  return {
+    ok: Boolean(data.ok),
+    citizenReports: data.citizenReports ?? {
+      count1h: 0,
+      count24h: 0,
+      byCategory1h: {},
+      byCategory24h: {},
+    },
+  };
+}
+
+export async function createSubscription(
+  payload: CreateSubscriptionPayload
+): Promise<CreateSubscriptionResponse> {
+  const res = await fetch('/api/subscriptions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = (await res.json()) as CreateSubscriptionResponse & {
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error ?? `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export async function deleteSubscription(
+  token: string
+): Promise<{ ok: boolean }> {
+  const res = await fetch(`/api/subscriptions/${encodeURIComponent(token)}`, {
+    method: 'DELETE',
+  });
+  const data = (await res.json()) as { ok?: boolean; error?: string };
+  if (!res.ok) {
+    throw new Error(data.error ?? `Request failed (${res.status})`);
+  }
+  return { ok: Boolean(data.ok) };
 }

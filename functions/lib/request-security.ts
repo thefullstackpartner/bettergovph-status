@@ -64,7 +64,7 @@ export const corsMiddleware = cors({
     if (origin && isAllowedOrigin(origin)) return origin;
     return isPublicReadRequest(c) ? '*' : null;
   },
-  allowMethods: ['GET', 'HEAD', 'POST', 'OPTIONS'],
+  allowMethods: ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization'],
   exposeHeaders: ['RateLimit-Limit'],
 });
@@ -109,3 +109,54 @@ export const requireSupabaseEnv: MiddlewareHandler<{ Bindings: Env }> = async (
   }
   await next();
 };
+
+/**
+ * Hash a client IP with a daily rotating bucket (UTC date) and optional salt
+ * so rate limiting never stores raw IP addresses or persistent PII.
+ */
+export async function hashClientIp(
+  ip: string,
+  salt = 'bgovph-citizen-report',
+  now = new Date()
+): Promise<string> {
+  const dayBucket = now.toISOString().slice(0, 10);
+  const input = new TextEncoder().encode(`${salt}:${dayBucket}:${ip}`);
+  const digest = await crypto.subtle.digest('SHA-256', input);
+  return Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Verify a Cloudflare Turnstile token when TURNSTILE_SECRET_KEY is configured.
+ * Returns true if Turnstile is not configured (optional in local/dev).
+ */
+export async function verifyTurnstileToken(
+  token: string | undefined,
+  secret: string | undefined,
+  remoteIp?: string
+): Promise<boolean> {
+  if (!secret) return true;
+  if (!token || token.trim().length === 0) return false;
+
+  try {
+    const body = new URLSearchParams({
+      secret,
+      response: token,
+      ...(remoteIp ? { remoteip: remoteIp } : {}),
+    });
+    const res = await fetch(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      }
+    );
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: boolean };
+    return data.success === true;
+  } catch {
+    return false;
+  }
+}

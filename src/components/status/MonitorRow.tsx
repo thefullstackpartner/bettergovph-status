@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLinkIcon } from 'lucide-react';
+import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react';
 import { formatMs, formatUptime } from '../../lib/format';
 import type { MonitorSummary } from '../../types';
 import StatusPill from './StatusPill';
@@ -37,6 +37,15 @@ const MonitorRow: FC<Props> = ({ monitor, granularity = 'hourly' }) => {
               className="border border-ed-navy/25 bg-ed-navy/5 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-ed-navy"
             >
               Critical
+            </span>
+          )}
+          {(monitor.citizenReports?.count1h ?? 0) >= 3 && (
+            <span
+              title="Elevated citizen issue reports in the last hour"
+              className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-amber-800"
+            >
+              <AlertTriangleIcon size={10} />
+              <span>{monitor.citizenReports?.count1h} User Reports</span>
             </span>
           )}
         </div>

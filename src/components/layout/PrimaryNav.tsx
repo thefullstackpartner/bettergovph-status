@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: 'Status Overview', href: '/status' },
   { label: 'Incidents', href: '/incidents' },
   { label: 'Scorecards', href: '/scorecards' },
+  { label: 'Alerts', href: '/alerts' },
   { label: 'About & Methodology', href: '/about' },
 ];
 

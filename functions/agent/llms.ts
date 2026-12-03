@@ -51,6 +51,8 @@ export function buildLlmsTxt(site: string): string {
 - [Incidents](${site}/api/incidents?status=open): paginated incident list (25 per page)
 - [Dashboard analytics](${site}/api/dashboard?range=30d): availability KPIs, category performance and leaderboards (\`7d\`, \`30d\`, \`90d\`, \`1y\`; \`tier=all|critical|standard\`)
 - [Reliability scorecards](${site}/api/scorecards?period=30d): per-monitor and per-category grades, availability %, incidents, MTTR (\`format=json|csv\`)
+- [Citizen issue reports](${site}/api/monitors/{slug}/report): \`POST\` anonymous functional issue reports (\`login_broken\`, \`form_payment_error\`, \`very_slow\`, \`down_for_me\`); counts are returned on \`/api/monitors/{slug}\`
+- [Alert subscriptions](${site}/api/subscriptions): \`POST\` to subscribe via webhook, Discord, Slack, Telegram, or email; \`DELETE /api/subscriptions/{token}\` to unsubscribe
 - [Full summary](${site}/api/summary): complete snapshot incl. 90-day and 24-hour bars for every monitor (large)
 
 ## Data & definitions

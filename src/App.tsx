@@ -7,6 +7,8 @@ import Home from './pages/Home';
 import MonitorDetailPage from './pages/monitors/[slug]';
 import IncidentsPage from './pages/incidents';
 import ScorecardsPage from './pages/scorecards';
+import AlertsPage from './pages/alerts';
+import ReportPage from './pages/report';
 import AboutPage from './pages/about';
 import NotFound from './pages/NotFound';
 
@@ -35,6 +37,8 @@ export function App() {
               <Route path="/monitors/:slug" element={<MonitorDetailPage />} />
               <Route path="/incidents" element={<IncidentsPage />} />
               <Route path="/scorecards" element={<ScorecardsPage />} />
+              <Route path="/alerts" element={<AlertsPage />} />
+              <Route path="/report" element={<ReportPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

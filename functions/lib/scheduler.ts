@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { enabledMonitors, getMonitorBySlug } from './monitors';
 import { getActiveMaintenanceForSlug } from './maintenance';
+import { dispatchIncidentNotifications } from './notifications';
 import { recordChecks, recordFreshness } from './supabase';
 
 export const BATCH_SIZE = 16;
@@ -81,7 +82,14 @@ export async function processBatch(
     return base;
   });
 
-  await recordChecks(env, results);
+  const events = await recordChecks(env, results);
+  if (events.length > 0) {
+    if (env.CHECK_QUEUE) {
+      await env.CHECK_QUEUE.send({ slugs: [], kind: 'notify', events });
+    } else {
+      await dispatchIncidentNotifications(events, env);
+    }
+  }
   return results;
 }
 

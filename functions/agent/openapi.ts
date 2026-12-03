@@ -491,6 +491,117 @@ export function buildOpenApiSpec(site: string): Schema {
           },
         },
       },
+      '/api/monitors/{slug}/report': {
+        post: {
+          operationId: 'submitCitizenReport',
+          tags: ['monitors'],
+          summary: 'Submit an anonymous citizen issue report for a monitor',
+          parameters: [slugParam],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['category'],
+                  properties: {
+                    category: {
+                      type: 'string',
+                      enum: [
+                        'login_broken',
+                        'form_payment_error',
+                        'very_slow',
+                        'down_for_me',
+                      ],
+                    },
+                    turnstileToken: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '201': { description: 'Report accepted' },
+            '400': { description: 'Invalid request' },
+            '404': { description: 'Monitor not found' },
+            '429': respRef('TooManyRequests'),
+          },
+        },
+      },
+      '/api/subscriptions': {
+        post: {
+          operationId: 'createSubscription',
+          tags: ['incidents'],
+          summary: 'Subscribe to incident notifications',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['channel', 'target', 'scope'],
+                  properties: {
+                    channel: {
+                      type: 'string',
+                      enum: ['webhook', 'discord', 'slack', 'telegram', 'email'],
+                    },
+                    target: { type: 'string' },
+                    scope: {
+                      type: 'string',
+                      enum: ['all', 'critical', 'slugs'],
+                    },
+                    slugs: { type: 'array', items: { type: 'string' } },
+                    secret: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '201': { description: 'Subscription created' },
+            '400': { description: 'Validation error' },
+          },
+        },
+      },
+      '/api/subscriptions/verify': {
+        get: {
+          operationId: 'verifySubscription',
+          tags: ['incidents'],
+          summary: 'Verify an email incident alert subscription',
+          parameters: [
+            {
+              name: 'token',
+              in: 'query',
+              required: true,
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': { description: 'Subscription verified' },
+            '400': { description: 'Missing token' },
+            '404': { description: 'Invalid or expired token' },
+          },
+        },
+      },
+      '/api/subscriptions/{token}': {
+        delete: {
+          operationId: 'deleteSubscription',
+          tags: ['incidents'],
+          summary: 'Unsubscribe using a manage token',
+          parameters: [
+            {
+              name: 'token',
+              in: 'path',
+              required: true,
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            '200': { description: 'Unsubscribed' },
+            '404': { description: 'Subscription not found' },
+          },
+        },
+      },
     },
     components: {
       responses: {

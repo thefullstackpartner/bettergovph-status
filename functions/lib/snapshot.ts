@@ -18,7 +18,10 @@ import {
   getCategoriesByScope,
   getMonitorsByScope,
 } from './monitors';
-import { fetchSummaryFromDb } from './supabase';
+import {
+  fetchCitizenReportCounts,
+  fetchSummaryFromDb,
+} from './supabase';
 
 export interface MonitorFreshnessSummary {
   enabled: boolean;
@@ -69,6 +72,10 @@ export interface SummarySnapshot {
     uptime24h: number | null;
     avgMs24h: number | null;
     maintenance?: MonitorMaintenance | null;
+    citizenReports?: {
+      count1h: number;
+      count24h: number;
+    };
     freshness: MonitorFreshnessSummary;
     bars90d: Array<{
       day: string;
@@ -95,7 +102,10 @@ export async function buildSummarySnapshot(
   env: Env,
   scope: MonitorScope | 'all' = 'all'
 ): Promise<SummarySnapshot> {
-  const dbData = await fetchSummaryFromDb(env);
+  const [dbData, reportCounts] = await Promise.all([
+    fetchSummaryFromDb(env),
+    fetchCitizenReportCounts(env),
+  ]);
   const staleAfterDays = getFreshnessStaleDays(env);
   const now = new Date();
   const scopedMonitors = getMonitorsByScope(scope);
@@ -109,6 +119,12 @@ export async function buildSummarySnapshot(
   );
   const freshnessBySlug = new Map(
     (dbData.freshness ?? []).map(f => [f.monitor_slug, f])
+  );
+  const reportsBySlug = new Map(
+    reportCounts.map(r => [
+      r.monitor_slug,
+      { count1h: r.count_1h, count24h: r.count_24h },
+    ])
   );
 
   let up = 0;
@@ -172,6 +188,7 @@ export async function buildSummarySnapshot(
       uptime24h,
       avgMs24h: u24?.avg_ms_24h ?? null,
       maintenance: getMonitorMaintenance(m.slug, now),
+      citizenReports: reportsBySlug.get(m.slug) ?? { count1h: 0, count24h: 0 },
       freshness: {
         enabled: freshnessEnabled,
         status: freshnessStatus,

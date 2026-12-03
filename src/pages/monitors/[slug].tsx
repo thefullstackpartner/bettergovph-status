@@ -11,6 +11,7 @@ import {
   SectionHeader,
 } from '../../components/ui';
 import {
+  CitizenReportWidget,
   FreshnessPill,
   IncidentCard,
   MaintenanceBanner,
@@ -172,6 +173,14 @@ const MonitorDetailPage: FC = () => {
                   error={m.lastError}
                   maintenance={m.maintenance}
                 />
+                {(detail?.citizenReports?.count1h ?? 0) >= 3 && (
+                  <span
+                    title="Elevated citizen issue reports in the last hour"
+                    className="border border-amber-300 bg-amber-100 px-2 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-amber-900"
+                  >
+                    {detail?.citizenReports?.count1h} User Reports (1h)
+                  </span>
+                )}
               </div>
             </div>
 
@@ -261,6 +270,13 @@ const MonitorDetailPage: FC = () => {
               }}
             />
           )}
+
+          <div className="mt-4">
+            <CitizenReportWidget
+              slug={m.slug}
+              initialSummary={detail?.citizenReports}
+            />
+          </div>
 
           {m.lastError === 'waf_403' && (
             <Notice tone="info" className="mt-4">

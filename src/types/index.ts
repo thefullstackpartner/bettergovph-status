@@ -97,6 +97,10 @@ export interface MonitorSummary {
   uptime24h: number | null;
   avgMs24h: number | null;
   maintenance?: MonitorMaintenance | null;
+  citizenReports?: {
+    count1h: number;
+    count24h: number;
+  };
   freshness?: MonitorFreshness;
   bars90d: DailyBar[];
   hourly24h?: HourlyBar[];
@@ -143,11 +147,52 @@ export interface CheckPoint {
   colo: string | null;
 }
 
+export type ReportCategory =
+  | 'login_broken'
+  | 'form_payment_error'
+  | 'very_slow'
+  | 'down_for_me';
+
+export interface CitizenReportSummary {
+  count1h: number;
+  count24h: number;
+  byCategory1h: Partial<Record<ReportCategory, number>>;
+  byCategory24h: Partial<Record<ReportCategory, number>>;
+}
+
 export interface MonitorDetailResponse {
   monitor: MonitorSummary;
   incidents: Incident[];
   freshnessEvents?: FreshnessEvent[];
   freshnessStaleDays?: number;
+  citizenReports?: CitizenReportSummary;
+}
+
+export type NotificationChannel =
+  | 'webhook'
+  | 'discord'
+  | 'slack'
+  | 'telegram'
+  | 'email';
+
+export type SubscriptionScope = 'all' | 'critical' | 'slugs';
+
+export interface CreateSubscriptionPayload {
+  channel: NotificationChannel;
+  target: string;
+  scope: SubscriptionScope;
+  slugs?: string[];
+  secret?: string;
+}
+
+export interface CreateSubscriptionResponse {
+  ok: boolean;
+  id: string;
+  channel: NotificationChannel;
+  scope: SubscriptionScope;
+  verified: boolean;
+  manageToken: string;
+  message: string;
 }
 
 export interface MonitorHistoryResponse {

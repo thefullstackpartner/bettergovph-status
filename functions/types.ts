@@ -3,6 +3,18 @@ export type MonitorTier = 'critical' | 'standard';
 export type MonitorSource = 'curated' | 'bettergov-websites' | 'openbayan';
 export type MonitorScope = 'gov' | 'bettergov';
 export type FreshnessStatus = 'fresh' | 'stale' | 'unknown';
+export type ReportCategory =
+  | 'login_broken'
+  | 'form_payment_error'
+  | 'very_slow'
+  | 'down_for_me';
+export type NotificationChannel =
+  | 'webhook'
+  | 'discord'
+  | 'slack'
+  | 'telegram'
+  | 'email';
+export type SubscriptionScope = 'all' | 'critical' | 'slugs';
 export type FreshnessSignalSource =
   | 'api'
   | 'sitemap'
@@ -63,9 +75,26 @@ export interface FreshnessResult {
   probe_error: string | null;
 }
 
+export interface CitizenReportSummary {
+  count1h: number;
+  count24h: number;
+  byCategory1h: Partial<Record<ReportCategory, number>>;
+  byCategory24h: Partial<Record<ReportCategory, number>>;
+}
+
+export interface IncidentTransitionEvent {
+  event: 'opened' | 'resolved';
+  incident_id: number;
+  monitor_slug: string;
+  started_at: string;
+  resolved_at: string | null;
+  cause: string | null;
+}
+
 export interface BatchMessage {
   slugs: string[];
-  kind?: 'uptime' | 'freshness';
+  kind?: 'uptime' | 'freshness' | 'notify';
+  events?: IncidentTransitionEvent[];
 }
 
 export interface Env {
@@ -76,6 +105,11 @@ export interface Env {
   FRESHNESS_STALE_DAYS?: string;
   /** Canonical public URL (e.g. https://status.example.ph). Empty = request origin. */
   SITE_URL?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  REPORT_IP_SALT?: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  RESEND_API_KEY?: string;
+  ALERT_FROM_EMAIL?: string;
   CHECK_QUEUE?: Queue<BatchMessage>;
   API_RATE_LIMITER?: RateLimit;
 }

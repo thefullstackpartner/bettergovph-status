@@ -17,9 +17,16 @@ import { onDashboardRequest } from './api/dashboard';
 import { onMonitorHistoryRequest } from './api/history';
 import { onIncidentsRequest } from './api/incidents';
 import { onMonitorDetailRequest, onMonitorsRequest } from './api/monitors';
+import { onCitizenReportRequest } from './api/reports';
 import { onScorecardsRequest } from './api/scorecards';
+import {
+  onCreateSubscriptionRequest,
+  onDeleteSubscriptionRequest,
+  onVerifySubscriptionRequest,
+} from './api/subscriptions';
 import { onSummaryRequest } from './api/summary';
 import { onTriggerRequest } from './api/trigger';
+import { dispatchIncidentNotifications } from './lib/notifications';
 import {
   corsMiddleware,
   rateLimitMiddleware,
@@ -34,6 +41,7 @@ import {
 } from './lib/scheduler';
 import {
   pruneOldChecks,
+  pruneOldCitizenReports,
   pruneOldDailyStats,
   pruneOldFreshnessEvents,
 } from './lib/supabase';
@@ -66,7 +74,11 @@ api.get('/monitors/:slug{[a-z0-9-]+\\.md}', onMonitorMarkdownRequest);
 api.get('/monitors/:slug{[a-z0-9-]+}/feed.xml', onMonitorFeedRequest);
 api.get('/monitors/:slug{[a-z0-9-]+}', onMonitorDetailRequest);
 api.get('/monitors/:slug{[a-z0-9-]+}/history', onMonitorHistoryRequest);
+api.post('/monitors/:slug{[a-z0-9-]+}/report', onCitizenReportRequest);
 api.get('/incidents', onIncidentsRequest);
+api.post('/subscriptions', onCreateSubscriptionRequest);
+api.get('/subscriptions/verify', onVerifySubscriptionRequest);
+api.delete('/subscriptions/:token{[a-f0-9]+}', onDeleteSubscriptionRequest);
 api.post('/trigger', onTriggerRequest);
 
 api.notFound(notFound);
@@ -111,10 +123,17 @@ export default {
           pruneOldChecks(env, 30),
           pruneOldDailyStats(env, 365),
           pruneOldFreshnessEvents(env, 180),
-        ]).then(([deletedChecks, deletedDaily, deletedFreshness]) =>
-          console.log(
-            `[prune] Deleted ${deletedChecks} raw checks (>30d), ${deletedDaily} daily stats (>365d), and ${deletedFreshness} freshness events (>180d)`
-          )
+          pruneOldCitizenReports(env, 30),
+        ]).then(
+          ([
+            deletedChecks,
+            deletedDaily,
+            deletedFreshness,
+            deletedReports,
+          ]) =>
+            console.log(
+              `[prune] Deleted ${deletedChecks} raw checks (>30d), ${deletedDaily} daily stats (>365d), ${deletedFreshness} freshness events (>180d), and ${deletedReports} citizen reports (>30d)`
+            )
         )
       );
       return;
@@ -134,7 +153,9 @@ export default {
       return;
     }
     for (const msg of batch.messages) {
-      if (msg.body.kind === 'freshness') {
+      if (msg.body.kind === 'notify' && msg.body.events?.length) {
+        await dispatchIncidentNotifications(msg.body.events, env);
+      } else if (msg.body.kind === 'freshness') {
         await processFreshnessBatch(msg.body.slugs, env);
       } else {
         await processBatch(msg.body.slugs, env);

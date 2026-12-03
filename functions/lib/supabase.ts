@@ -1,5 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { CheckResult, Env, FreshnessResult } from '../types';
+import type {
+  CheckResult,
+  CitizenReportSummary,
+  Env,
+  FreshnessResult,
+  IncidentTransitionEvent,
+  NotificationChannel,
+  ReportCategory,
+  SubscriptionScope,
+} from '../types';
 
 export interface SummaryDbPayload {
   states: Array<{
@@ -66,15 +75,16 @@ export function getSupabase(env: Env): SupabaseClient {
 export async function recordChecks(
   env: Env,
   results: CheckResult[]
-): Promise<void> {
-  if (results.length === 0) return;
+): Promise<IncidentTransitionEvent[]> {
+  if (results.length === 0) return [];
   const supabase = getSupabase(env);
-  const { error } = await supabase.rpc('bgovph_record_checks', {
+  const { data, error } = await supabase.rpc('bgovph_record_checks', {
     p_results: results,
   });
   if (error) {
     throw new Error(`bgovph_record_checks failed: ${error.message}`);
   }
+  return Array.isArray(data) ? (data as IncidentTransitionEvent[]) : [];
 }
 
 export async function pruneOldChecks(env: Env, days = 30): Promise<number> {
@@ -349,4 +359,228 @@ export async function fetchMonitorFreshnessEvents(
     .limit(limit);
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+export interface CitizenReportCountRow {
+  monitor_slug: string;
+  count_1h: number;
+  count_24h: number;
+}
+
+export async function submitCitizenReport(
+  env: Env,
+  slug: string,
+  category: ReportCategory,
+  ipHash: string,
+  cooldownMinutes = 15
+): Promise<{ accepted: boolean; reason?: string }> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase.rpc('bgovph_submit_citizen_report', {
+    p_slug: slug,
+    p_category: category,
+    p_ip_hash: ipHash,
+    p_cooldown_minutes: cooldownMinutes,
+  });
+  if (error) {
+    throw new Error(`bgovph_submit_citizen_report failed: ${error.message}`);
+  }
+  return (data as { accepted: boolean; reason?: string }) ?? { accepted: false };
+}
+
+export async function fetchCitizenReportCounts(
+  env: Env
+): Promise<CitizenReportCountRow[]> {
+  try {
+    const supabase = getSupabase(env);
+    const { data, error } = await supabase.rpc('bgovph_get_citizen_report_counts');
+    if (error) {
+      console.warn(
+        `[citizen-reports] bgovph_get_citizen_report_counts failed: ${error.message}`
+      );
+      return [];
+    }
+    return Array.isArray(data) ? (data as CitizenReportCountRow[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchMonitorCitizenReports(
+  env: Env,
+  slug: string
+): Promise<CitizenReportSummary> {
+  try {
+    const supabase = getSupabase(env);
+    const { data, error } = await supabase.rpc(
+      'bgovph_get_monitor_citizen_reports',
+      { p_slug: slug }
+    );
+    if (error) {
+      console.warn(
+        `[citizen-reports] bgovph_get_monitor_citizen_reports failed: ${error.message}`
+      );
+      return { count1h: 0, count24h: 0, byCategory1h: {}, byCategory24h: {} };
+    }
+    const payload = (data ?? {}) as Partial<CitizenReportSummary>;
+    return {
+      count1h: Number(payload.count1h ?? 0),
+      count24h: Number(payload.count24h ?? 0),
+      byCategory1h: payload.byCategory1h ?? {},
+      byCategory24h: payload.byCategory24h ?? {},
+    };
+  } catch {
+    return { count1h: 0, count24h: 0, byCategory1h: {}, byCategory24h: {} };
+  }
+}
+
+export async function pruneOldCitizenReports(
+  env: Env,
+  days = 30
+): Promise<number> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase.rpc('bgovph_prune_citizen_reports', {
+    p_days: days,
+  });
+  if (error) {
+    throw new Error(`bgovph_prune_citizen_reports failed: ${error.message}`);
+  }
+  return Number(data ?? 0);
+}
+
+export interface SubscriptionRow {
+  id: string;
+  channel: NotificationChannel;
+  target: string;
+  scope: SubscriptionScope;
+  slugs: string[];
+  secret: string | null;
+  manage_token: string;
+  verify_token: string | null;
+  verified_at: string | null;
+  active: boolean;
+  created_at: string;
+}
+
+export async function createSubscription(
+  env: Env,
+  input: {
+    channel: NotificationChannel;
+    target: string;
+    scope: SubscriptionScope;
+    slugs: string[];
+    secret: string | null;
+    manageToken: string;
+    verifyToken: string | null;
+    verifiedAt: string | null;
+  }
+): Promise<SubscriptionRow> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase
+    .from('bgovph_subscriptions')
+    .insert({
+      channel: input.channel,
+      target: input.target,
+      scope: input.scope,
+      slugs: input.slugs,
+      secret: input.secret,
+      manage_token: input.manageToken,
+      verify_token: input.verifyToken,
+      verified_at: input.verifiedAt,
+      active: true,
+    })
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as SubscriptionRow;
+}
+
+export async function verifySubscriptionByToken(
+  env: Env,
+  verifyToken: string
+): Promise<SubscriptionRow | null> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase
+    .from('bgovph_subscriptions')
+    .update({
+      verified_at: new Date().toISOString(),
+      verify_token: null,
+    })
+    .eq('verify_token', verifyToken)
+    .eq('active', true)
+    .select('*')
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as SubscriptionRow | null) ?? null;
+}
+
+export async function deleteSubscriptionByToken(
+  env: Env,
+  manageToken: string
+): Promise<boolean> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase
+    .from('bgovph_subscriptions')
+    .delete()
+    .eq('manage_token', manageToken)
+    .select('id');
+  if (error) throw new Error(error.message);
+  return Array.isArray(data) && data.length > 0;
+}
+
+export async function fetchActiveSubscriptions(
+  env: Env
+): Promise<SubscriptionRow[]> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase
+    .from('bgovph_subscriptions')
+    .select('*')
+    .eq('active', true)
+    .not('verified_at', 'is', null);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as SubscriptionRow[];
+}
+
+export async function recordNotificationLog(
+  env: Env,
+  entry: {
+    subscriptionId: string;
+    incidentId: number;
+    eventType: 'opened' | 'resolved';
+    status: 'sent' | 'failed';
+    error?: string | null;
+  }
+): Promise<boolean> {
+  const supabase = getSupabase(env);
+  const { error } = await supabase.from('bgovph_notification_log').insert({
+    subscription_id: entry.subscriptionId,
+    incident_id: entry.incidentId,
+    event_type: entry.eventType,
+    status: entry.status,
+    error: entry.error ?? null,
+  });
+  if (error) {
+    // 23505 = unique violation (already logged/sent for this incident + event)
+    if (error.code === '23505') return false;
+    console.warn(`[notify] log insert failed: ${error.message}`);
+    return false;
+  }
+  return true;
+}
+
+export async function hasNotificationBeenSent(
+  env: Env,
+  subscriptionId: string,
+  incidentId: number,
+  eventType: 'opened' | 'resolved'
+): Promise<boolean> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase
+    .from('bgovph_notification_log')
+    .select('id')
+    .eq('subscription_id', subscriptionId)
+    .eq('incident_id', incidentId)
+    .eq('event_type', eventType)
+    .maybeSingle();
+  if (error) return false;
+  return Boolean(data);
 }

@@ -44,21 +44,21 @@ Turn existing 365-day `bgovph_daily_stats` data into actionable public accountab
 ### 2.1 Crowdsourced Citizen Issue Reports ("Is it broken for you?")
 Catch functional failures (broken login, OTP, appointment booking, payment) when the homepage still returns `200 OK`.
 
-- [ ] Add `bgovph_citizen_reports` table and rate-limited insert/aggregation RPCs in `supabase/migrations/` (storing only `slug`, `category`, `created_at`, and hashed IP/bucket—no PII)
-- [ ] Add `POST /api/monitors/:slug/report` (with strict per-IP/per-slug rate limiting and Turnstile/origin validation via `functions/lib/request-security.ts`)
-- [ ] Include recent 1h/24h citizen report counts in `GET /api/monitors/:slug` and `functions/lib/snapshot.ts`
-- [ ] Add an anonymous **"Report an issue"** modal/widget on `/monitors/:slug` (`Can't log in`, `Form/Payment error`, `Very slow`, `Down for me`) and show a subtle warning badge when reports spike
-- [ ] Add daily cleanup of old raw citizen reports (>30d) in `functions/index.ts` `scheduled` prune job
-- [ ] Update `functions/agent/openapi.ts` and add unit tests for rate limiting and report aggregation
+- [x] Add `bgovph_citizen_reports` table and rate-limited insert/aggregation RPCs in `supabase/migrations/` (storing only `slug`, `category`, `created_at`, and hashed IP/bucket—no PII)
+- [x] Add `POST /api/monitors/:slug/report` (with strict per-IP/per-slug rate limiting and Turnstile/origin validation via `functions/lib/request-security.ts`)
+- [x] Include recent 1h/24h citizen report counts in `GET /api/monitors/:slug` and `functions/lib/snapshot.ts`
+- [x] Add an anonymous **"Report an issue"** modal/widget on `/monitors/:slug` (`Can't log in`, `Form/Payment error`, `Very slow`, `Down for me`) and show a subtle warning badge when reports spike
+- [x] Add daily cleanup of old raw citizen reports (>30d) in `functions/index.ts` `scheduled` prune job
+- [x] Update `functions/agent/openapi.ts` and add unit tests for rate limiting and report aggregation
 
 ### 2.2 Webhook, Telegram, Discord & Email Incident Notifications
 Notify subscribed agency IT teams and civic watchers as soon as an incident opens or resolves.
 
-- [ ] Add `bgovph_subscriptions` and `bgovph_notification_log` tables in `supabase/migrations/` (supporting webhook URLs, Discord/Slack/Telegram targets, and verified email targets, scoped by `all`, `critical`, or specific `slug`s)
-- [ ] Build a lightweight notification dispatcher (`functions/lib/notifications.ts`) invoked when `processBatch` opens or resolves an incident (respecting Worker 50-subrequest limits via Queue or `ctx.waitUntil`)
-- [ ] Add management endpoints (e.g., `POST /api/subscriptions`, `DELETE /api/subscriptions/:token`) with email/webhook verification and secret-safe handling
-- [ ] Add a **Subscribe to Alerts** drawer/page in the SPA for choosing portals and notification channels
-- [ ] Add unit tests for payload formatting, retry/deduplication guards, and signature/token validation
+- [x] Add `bgovph_subscriptions` and `bgovph_notification_log` tables in `supabase/migrations/` (supporting webhook URLs, Discord/Slack/Telegram targets, and verified email targets, scoped by `all`, `critical`, or specific `slug`s)
+- [x] Build a lightweight notification dispatcher (`functions/lib/notifications.ts`) invoked when `processBatch` opens or resolves an incident (respecting Worker 50-subrequest limits via Queue or `ctx.waitUntil`)
+- [x] Add management endpoints (e.g., `POST /api/subscriptions`, `DELETE /api/subscriptions/:token`) with email/webhook verification and secret-safe handling
+- [x] Add a **Subscribe to Alerts** drawer/page in the SPA for choosing portals and notification channels
+- [x] Add unit tests for payload formatting, retry/deduplication guards, and signature/token validation
 
 ---
 

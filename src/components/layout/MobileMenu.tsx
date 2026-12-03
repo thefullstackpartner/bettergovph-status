@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { useScope } from '../../hooks/useScope';
 import { Container } from '../ui';
 import { cn } from '../../lib/utils';
-import ScopeToggle from './ScopeToggle';
 
 type Props = {
   onClose: () => void;
@@ -14,6 +13,8 @@ const LINKS = [
   { label: 'Status Overview', href: '/status' },
   { label: 'Incidents', href: '/incidents' },
   { label: 'Scorecards', href: '/scorecards' },
+  { label: 'Alerts', href: '/alerts' },
+  { label: 'Submit Report', href: '/report' },
   { label: 'About & Methodology', href: '/about' },
 ];
 
@@ -27,9 +28,6 @@ const MobileMenu: FC<Props> = ({ onClose }) => {
       className="border-t border-ed-rule bg-ed-paper-2 py-3 lg:hidden"
     >
       <Container className="flex flex-col gap-1">
-        <div className="mb-2 px-1 md:hidden">
-          <ScopeToggle className="w-full justify-center" />
-        </div>
         {LINKS.map(item => {
           const active =
             item.href === '/'

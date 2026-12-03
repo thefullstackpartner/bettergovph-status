@@ -8,6 +8,7 @@ import {
 } from '../lib/monitor-filter';
 import { getSummarySnapshot } from '../lib/snapshot';
 import {
+  fetchMonitorCitizenReports,
   fetchMonitorFreshnessEvents,
   fetchMonitorIncidents,
 } from '../lib/supabase';
@@ -43,11 +44,13 @@ export async function onMonitorDetailRequest(c: Context<{ Bindings: Env }>) {
     return c.json({ error: 'Monitor not found' }, 404);
   }
 
-  const [snapshot, incidents, freshnessEvents] = await Promise.all([
-    getSummarySnapshot(c.env),
-    fetchMonitorIncidents(c.env, slug, 20),
-    fetchMonitorFreshnessEvents(c.env, slug, 20),
-  ]);
+  const [snapshot, incidents, freshnessEvents, citizenReports] =
+    await Promise.all([
+      getSummarySnapshot(c.env),
+      fetchMonitorIncidents(c.env, slug, 20),
+      fetchMonitorFreshnessEvents(c.env, slug, 20),
+      fetchMonitorCitizenReports(c.env, slug),
+    ]);
 
   const monitor = snapshot.monitors.find((m) => m.slug === slug);
   return c.json(
@@ -56,6 +59,7 @@ export async function onMonitorDetailRequest(c: Context<{ Bindings: Env }>) {
       incidents,
       freshnessEvents,
       freshnessStaleDays: snapshot.freshnessStaleDays,
+      citizenReports,
     },
     200,
     { 'Cache-Control': 'public, max-age=30, s-maxage=60' }
