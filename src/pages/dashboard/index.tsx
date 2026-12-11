@@ -33,8 +33,8 @@ const DashboardPage: FC = () => {
   const { scope } = useScope();
   useDocumentTitle(
     scope === 'bettergov'
-      ? 'BetterGov Projects Dashboard | BetterGovPH Status'
-      : 'Performance & Reliability Dashboard | BetterGovPH Status',
+      ? 'BetterGov Projects Dashboard | BetterGovPH Uptime'
+      : 'Performance & Reliability Dashboard | BetterGovPH Uptime',
     'Category comparisons, uptime reliability trends, and latency metrics across monitored Philippine websites.'
   );
   const [searchParams, setSearchParams] = useSearchParams();

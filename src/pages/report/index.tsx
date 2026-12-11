@@ -48,7 +48,7 @@ const FALLBACK_MONITORS = (
 
 const ReportPage: FC = () => {
   useDocumentTitle(
-    'Submit an Issue Report | BetterGovPH Status',
+    'Submit an Issue Report | BetterGovPH Uptime',
     'Anonymously report login, OTP, form, payment, or connectivity issues for monitored Philippine government portals.'
   );
 

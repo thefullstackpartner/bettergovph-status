@@ -61,7 +61,7 @@ const CURATED_LIST = (
 
 const AlertsPage: FC = () => {
   useDocumentTitle(
-    'Subscribe to Incident Alerts | BetterGovPH Status',
+    'Subscribe to Incident Alerts | BetterGovPH Uptime',
     'Get real-time outage and recovery notifications via Discord, Slack, Telegram, Webhook, or Email.'
   );
 

@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security issue in BetterGovPH Status (for example, exposed secrets, SSRF/redirect issues in probe runners, or API rate-limit bypasses), please report it privately to the maintainers rather than opening a public issue.
+If you discover a security issue in BetterGovPH Uptime (for example, exposed secrets, SSRF/redirect issues in probe runners, or API rate-limit bypasses), please report it privately to the maintainers rather than opening a public issue.
 
 ## Scope & Operational Boundaries
 

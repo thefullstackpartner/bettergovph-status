@@ -49,7 +49,7 @@ function formatPct(value: number | null): string {
 const ScorecardsPage: FC = () => {
   const { scope } = useScope();
   useDocumentTitle(
-    'Reliability Scorecards | BetterGovPH Status',
+    'Reliability Scorecards | BetterGovPH Uptime',
     'Availability grades, incident counts, and Mean Time to Recovery across monitored Philippine websites.'
   );
   const [period, setPeriod] = useState<DashboardRange>('30d');

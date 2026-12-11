@@ -55,8 +55,8 @@ const MonitorDetailPage: FC = () => {
 
   useDocumentTitle(
     detail?.monitor
-      ? `${detail.monitor.name} Uptime & Status | BetterGovPH Status`
-      : 'Monitor Detail | BetterGovPH Status',
+      ? `${detail.monitor.name} Uptime & Status | BetterGovPH Uptime`
+      : 'Monitor Detail | BetterGovPH Uptime',
     detail?.monitor
       ? `Live uptime, response latency, and incident history for ${detail.monitor.name}.`
       : undefined

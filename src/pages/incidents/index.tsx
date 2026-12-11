@@ -16,7 +16,7 @@ import type { Incident } from '../../types';
 const IncidentsPage: FC = () => {
   const { scope } = useScope();
   useDocumentTitle(
-    'Service Incidents & Outage History | BetterGovPH Status',
+    'Service Incidents & Outage History | BetterGovPH Uptime',
     'Active outages and historical incident log for monitored Philippine government portals and civic websites.'
   );
   const [filter, setFilter] = useState<'all' | 'open'>('all');

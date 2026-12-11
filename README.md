@@ -1,10 +1,10 @@
-# BetterGovPH Status
+# BetterGovPH Uptime
 
-Source code of **BetterGovPH Status**, an edge-native uptime and performance monitor for Philippine government online portals and services — built on Cloudflare Workers and Supabase, following the design system and repository structure of [BetterGov.ph](https://github.com/bettergovph/bettergov).
+Source code of **BetterGovPH Uptime**, an edge-native uptime and performance monitor for Philippine government online portals and services — built on Cloudflare Workers and Supabase, following the design system and repository structure of [BetterGov.ph](https://github.com/bettergovph/bettergov).
 
 ## About this project
 
-BetterGovPH Status tracks the availability and latency of critical citizen-facing portals (such as BIR, SSS, PhilHealth, Pag-IBIG, PSA, DFA, and LTO) alongside agency websites from the BetterGov.ph directory.
+BetterGovPH Uptime tracks the availability and latency of critical citizen-facing portals (such as BIR, SSS, PhilHealth, Pag-IBIG, PSA, DFA, and LTO) alongside agency websites from the BetterGov.ph directory.
 
 Goals:
 
@@ -127,7 +127,7 @@ npm run import:websites -- --input ../bettergov/src/data/websites.json --probe
 
 ## Architecture
 
-BetterGovPH Status is split between **Cloudflare's edge** (Worker, Static Assets, Queues, Cron Triggers, Rate Limiting, and Edge Cache) and **Supabase Postgres** (storage, incremental rollups, and SQL aggregation RPCs). See [docs/architecture.md](docs/architecture.md) for the quick-reference summary.
+BetterGovPH Uptime is split between **Cloudflare's edge** (Worker, Static Assets, Queues, Cron Triggers, Rate Limiting, and Edge Cache) and **Supabase Postgres** (storage, incremental rollups, and SQL aggregation RPCs). See [docs/architecture.md](docs/architecture.md) for the quick-reference summary.
 
 ```mermaid
 flowchart LR

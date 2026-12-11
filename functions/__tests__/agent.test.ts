@@ -91,7 +91,7 @@ describe('Agent discovery files (no Supabase required)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('text/plain');
     const text = await res.text();
-    expect(text.startsWith('# BetterGovPH Status\n')).toBe(true);
+    expect(text.startsWith('# BetterGovPH Uptime\n')).toBe(true);
     expect(text).toMatch(/\n> .+/);
     expect(text).toContain('## Live status');
     expect(text).toContain('https://status.test/status.md');
@@ -228,7 +228,7 @@ describe('Markdown status endpoints', () => {
     expect(res.headers.get('Content-Type')).toContain('text/markdown');
     const md = await res.text();
     const downName = enabledMonitors[0].name.replace(/[[\]]/g, '');
-    expect(md).toContain('# BetterGovPH Status — Live status');
+    expect(md).toContain('# BetterGovPH Uptime — Live status');
     expect(md).toContain('## Down (1)');
     expect(md).toContain(
       `[${downName}](https://status.test/api/monitors/${downSlug}.md)`

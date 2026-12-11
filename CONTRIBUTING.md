@@ -1,4 +1,4 @@
-# BetterGovPH Status Contributing Guide
+# BetterGovPH Uptime Contributing Guide
 
 <a id="readme-top"></a>
 
@@ -29,7 +29,7 @@ Thank you for helping monitor Philippine government online services. Contributio
 
 ## Project overview
 
-BetterGovPH Status is an edge-native uptime monitor for Philippine government portals, built on Cloudflare Workers and Supabase. To learn more about architecture and goals, see the [README](./README.md).
+BetterGovPH Uptime is an edge-native uptime monitor for Philippine government portals, built on Cloudflare Workers and Supabase. To learn more about architecture and goals, see the [README](./README.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

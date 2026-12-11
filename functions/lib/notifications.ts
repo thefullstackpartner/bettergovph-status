@@ -101,7 +101,7 @@ export function formatNotificationPayloads(
             inline: false,
           },
         ],
-        footer: { text: 'BetterGovPH Status' },
+        footer: { text: 'BetterGovPH Uptime' },
       },
     ],
   });
@@ -128,7 +128,7 @@ export function formatNotificationPayloads(
     `<a href="${escapeHtml(monitorUrl)}">View status &amp; history</a>`,
   ].join('\n');
 
-  const emailSubject = `[BetterGovPH Status] ${statusLabel}: ${monitor.name}`;
+  const emailSubject = `[BetterGovPH Uptime] ${statusLabel}: ${monitor.name}`;
   const emailHtml = `
     <h2>${escapeHtml(statusLabel)}: ${escapeHtml(monitor.name)}</h2>
     <p><strong>Agency:</strong> ${escapeHtml(monitor.agency)}</p>

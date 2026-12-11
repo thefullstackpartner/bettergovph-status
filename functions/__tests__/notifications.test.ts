@@ -17,7 +17,7 @@ import type {
 const baseEnv: Env = {
   SUPABASE_URL: 'https://example.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'test-service-role-key',
-  SITE_URL: 'https://status.bettergov.ph',
+  SITE_URL: 'https://uptime.bettergov.ph',
 };
 
 const sampleMonitor: MonitorDefinition = {
@@ -48,7 +48,7 @@ describe('Incident notifications & subscriptions', () => {
     const payloads = formatNotificationPayloads(
       openedEvent,
       sampleMonitor,
-      'https://status.bettergov.ph'
+      'https://uptime.bettergov.ph'
     );
 
     const webhook = JSON.parse(payloads.webhookBody) as {

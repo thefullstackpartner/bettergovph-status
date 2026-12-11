@@ -4,7 +4,7 @@ Guidance for AI coding agents (Claude Code, Cursor, Codex, Copilot, Antigravity,
 
 ## What this project is
 
-BetterGovPH Status is an uptime, latency and content-freshness monitor for Philippine government websites.
+BetterGovPH Uptime is an uptime, latency and content-freshness monitor for Philippine government websites.
 
 - **`functions/`**: one Cloudflare Worker (Hono). It does the following:
   - serves `/api/*` plus the agent-discovery files (`/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, `/status.md`)

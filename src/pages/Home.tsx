@@ -24,8 +24,8 @@ const Home: FC = () => {
   const { scope } = useScope();
   useDocumentTitle(
     scope === 'bettergov'
-      ? 'BetterGov Projects Status | BetterGovPH Status'
-      : 'BetterGovPH Status — Uptime & Reliability Monitor for Philippine Websites',
+      ? 'BetterGov Projects Uptime | BetterGovPH Uptime'
+      : 'BetterGovPH Uptime — Uptime & Reliability Monitor for Philippine Websites',
     scope === 'bettergov'
       ? 'Live uptime and latency monitoring for BetterGov.ph and OpenBayan civic tech projects.'
       : 'Live uptime, latency, and incident monitoring for Philippine government portals and essential civic websites for Filipinos.'

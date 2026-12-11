@@ -2,7 +2,7 @@
 
 ## Goal Description
 
-BetterGovPH Status already exposes a rich JSON API, OpenAPI 3.1 spec, and LLM-friendly Markdown surface (`/llms.txt`, `/status.md`, `*.md`). However, **data analysts** (using Python/pandas/polars, R, DuckDB, Excel/Google Sheets, Observable, or BI tools) currently face several friction points:
+BetterGovPH Uptime already exposes a rich JSON API, OpenAPI 3.1 spec, and LLM-friendly Markdown surface (`/llms.txt`, `/status.md`, `*.md`). However, **data analysts** (using Python/pandas/polars, R, DuckDB, Excel/Google Sheets, Observable, or BI tools) currently face several friction points:
 
 1. **Nested JSON & pagination**: `/api/summary` nests 90-day and 24-hour bar arrays inside each monitor object, and `/api/incidents` is paginated at 25 rows per page.
 2. **Silent downsampling**: `/api/monitors/:slug/history` caps raw checks at `1000` rows and downsamples to `<= 200` points for UI charts, which distorts statistical analysis.
@@ -28,7 +28,7 @@ This plan introduces a **tidy, flat, public Open Data export layer** under `/api
 2. **Raw Check Bulk Access**: For `bgovph_checks` (30-day retention), prefer:
    - *(Recommended)* Per-monitor un-downsampled export (`/api/export/checks.csv?slug=bir-orus&from=...&to=...`), **plus** a single-day cross-monitor export (`?day=YYYY-MM-DD`, ~80k rows max) with cursor pagination?
    - Or per-monitor only?
-3. **Open Data License**: `LICENSE` in the repo is MIT (for software). For the public **dataset** itself, should `openapi.json` and the Data Dictionary declare **CC0 1.0 (Public Domain)** or **CC-BY 4.0** (attribution to BetterGovPH Status)?
+3. **Open Data License**: `LICENSE` in the repo is MIT (for software). For the public **dataset** itself, should `openapi.json` and the Data Dictionary declare **CC0 1.0 (Public Domain)** or **CC-BY 4.0** (attribution to BetterGovPH Uptime)?
 4. **UI Discoverability**: Add an **"Open Data & Exports"** section on `/about` plus quick **"Export CSV"** buttons on the Dashboard (`/`) and Incidents (`/incidents`) pages, or create a dedicated `/data` page?
 
 ---

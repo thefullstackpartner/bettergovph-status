@@ -16,7 +16,7 @@ const Footer: FC = () => {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           <div>
             <h3 className="font-serif-ed text-base font-bold text-ed-ink">
-              BetterGovPH Status
+              BetterGovPH Uptime
             </h3>
             <p className="mt-2 leading-relaxed text-ed-ink-3">
               Open-source, edge-native uptime monitoring for Philippine

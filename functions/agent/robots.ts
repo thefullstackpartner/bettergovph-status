@@ -41,7 +41,7 @@ export function buildRobotsTxt(site: string): string {
     (ua) => `User-agent: ${ua}\nDisallow: /`
   ).join('\n\n');
 
-  return `# BetterGovPH Status — robots.txt
+  return `# BetterGovPH Uptime — robots.txt
 # Public-interest uptime data for Philippine government websites.
 # Search engines and AI assistants answering users' questions are welcome.
 # Collecting this content for AI model training is not permitted.

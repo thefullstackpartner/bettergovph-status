@@ -44,8 +44,8 @@ const AGENT_LINKS = [
 
 const AboutPage: FC = () => {
   useDocumentTitle(
-    'About & Methodology | BetterGovPH Status',
-    'How BetterGovPH Status monitors uptime, latency, content freshness, and reliability for Philippine websites.'
+    'About & Methodology | BetterGovPH Uptime',
+    'How BetterGovPH Uptime monitors uptime, latency, content freshness, and reliability for Philippine websites.'
   );
   const { hash } = useLocation();
 
@@ -62,10 +62,10 @@ const AboutPage: FC = () => {
       <div>
         <Eyebrow tone="navy">Methodology</Eyebrow>
         <h1 className="mt-1 font-serif-ed text-3xl font-bold text-ed-ink">
-          How BetterGovPH Status Works
+          How BetterGovPH Uptime Works
         </h1>
         <p className="mt-3 font-sans-ed text-base leading-relaxed text-ed-ink-2">
-          BetterGovPH Status is a volunteer-run, open-source monitor tracking
+          BetterGovPH Uptime is a volunteer-run, open-source monitor tracking
           the availability and response times of Philippine government online
           portals and services from Cloudflare&apos;s edge.
         </p>

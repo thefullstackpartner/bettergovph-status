@@ -4,7 +4,7 @@ import type { Env } from '../types';
 
 export type AppContext = Context<{ Bindings: Env }>;
 
-export const SITE_NAME = 'BetterGovPH Status';
+export const SITE_NAME = 'BetterGovPH Uptime';
 export const REPO_URL =
   'https://github.com/thefullstackpartner/bettergovph-status';
 export const REPO_RAW_BRANCH_URL = `${REPO_URL}/blob/main`;

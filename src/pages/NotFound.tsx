@@ -3,7 +3,7 @@ import { ArrowLink, Container } from '../components/ui';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const NotFound: FC = () => {
-  useDocumentTitle('Page Not Found | BetterGovPH Status');
+  useDocumentTitle('Page Not Found | BetterGovPH Uptime');
   return (
     <Container narrow className="py-16 text-center">
       <h1 className="font-serif-ed text-3xl font-bold text-ed-ink">

@@ -28,7 +28,7 @@ const Masthead: FC = () => {
             />
             <span className="font-serif-ed text-xl font-bold tracking-tight text-ed-ink max-md:text-base">
               <span className="max-md:hidden">BetterGovPH </span>
-              <span className="text-ed-navy">Status</span>
+              <span className="text-ed-navy">Uptime</span>
             </span>
           </Link>
 

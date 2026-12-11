@@ -209,7 +209,7 @@ export async function onCreateSubscriptionRequest(
         body: JSON.stringify({
           from: c.env.ALERT_FROM_EMAIL ?? 'alerts@bettergov.ph',
           to: [target],
-          subject: 'Verify your BetterGovPH Status alert subscription',
+          subject: 'Verify your BetterGovPH Uptime alert subscription',
           html: `<p>Click to verify your incident alert subscription:</p><p><a href="${verifyUrl}">Verify Subscription</a></p><p>Manage token: <code>${manageToken}</code> (DELETE ${unsubscribeUrl})</p>`,
         }),
         signal: AbortSignal.timeout(5000),

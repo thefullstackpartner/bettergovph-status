@@ -1,6 +1,6 @@
 # Civic & Reliability Features Implementation Plan
 
-A phased implementation plan for features proven by international government/civic status monitors (UK `GOV.UK`, US GSA `Site Scanning` / `Pulse`, Singapore `WOGAA` / `Singpass`, Estonia `RIA`), tailored to BetterGovPH Status's Cloudflare Workers + Supabase architecture.
+A phased implementation plan for features proven by international government/civic status monitors (UK `GOV.UK`, US GSA `Site Scanning` / `Pulse`, Singapore `WOGAA` / `Singpass`, Estonia `RIA`), tailored to BetterGovPH Uptime's Cloudflare Workers + Supabase architecture.
 
 > **Tracking:** Mark each task `- [x]` as it is completed and verified with `npm run typecheck && npm run lint && npm run test:unit` (plus `npm run validate:data` when `src/data` changes).
 

@@ -1,4 +1,4 @@
-# BetterGovPH Status Cloudflare Worker
+# BetterGovPH Uptime Cloudflare Worker
 
 This folder contains the single Cloudflare Worker serving both the `/api/*` endpoints and scheduled uptime checks.
 
