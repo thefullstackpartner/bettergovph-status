@@ -86,6 +86,7 @@ export interface ScorecardMonitorRow {
   category: string;
   categoryName: string;
   tier: 'critical' | 'standard';
+  asleep?: boolean;
   checksTotal: number;
   availabilityPct: number | null;
   cleanUptimePct: number | null;
@@ -162,6 +163,7 @@ export function buildScorecardsPayload(
       category: m.category,
       categoryName: categoryMap.get(m.category)?.name ?? m.category,
       tier: m.tier,
+      asleep: Boolean(st?.daily_only),
       checksTotal: total,
       availabilityPct,
       cleanUptimePct,
@@ -193,6 +195,7 @@ export function buildScorecardsPayload(
   >();
 
   for (const row of monitors) {
+    if (row.asleep) continue;
     const st = statsBySlug.get(row.slug);
     const cur = catAcc.get(row.category) ?? {
       monitorCount: 0,
@@ -258,12 +261,17 @@ export function buildScorecardsPayload(
     })
     .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 
-  // Overall summary
+  // Overall summary (asleep monitors excluded)
   let sumTotal = 0;
   let sumDown = 0;
   let totalIncidents = 0;
+  let asleepMonitors = 0;
   const allMttrs: number[] = [];
   for (const row of monitors) {
+    if (row.asleep) {
+      asleepMonitors += 1;
+      continue;
+    }
     const st = statsBySlug.get(row.slug);
     sumTotal += Number(st?.total ?? 0);
     sumDown += Number(st?.down ?? 0);
@@ -277,7 +285,8 @@ export function buildScorecardsPayload(
     days: PERIOD_DAYS[period],
     tier,
     summary: {
-      totalMonitors: monitors.length,
+      totalMonitors: monitors.length - asleepMonitors,
+      asleepMonitors,
       avgAvailabilityPct:
         sumTotal > 0 ? roundPct(((sumTotal - sumDown) / sumTotal) * 100) : null,
       totalIncidents,

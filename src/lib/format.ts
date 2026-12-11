@@ -148,3 +148,15 @@ export function formatIncidentCause(cause: string): IncidentCauseInfo {
     description: 'The service failed consecutive health checks.',
   };
 }
+
+export function formatDailyReason(
+  reason?: 'probe_blocked' | 'unreachable_30d' | null
+): string {
+  if (reason === 'probe_blocked') {
+    return 'Asleep: probe blocked by firewall (WAF) — checked once daily';
+  }
+  if (reason === 'unreachable_30d') {
+    return 'Asleep: no successful check in the past 30 days — checked once daily';
+  }
+  return 'Asleep: checked once daily';
+}

@@ -157,6 +157,12 @@ const DashboardPage: FC = () => {
             onSelectCategory={handleSelectCategory}
           />
 
+          <p className="mt-3 font-sans-ed text-xs text-ed-ink-4">
+            Asleep monitors (probe-blocked or unreachable for 30+ days, checked
+            once daily) are not included in these statistics
+            {data.kpis.asleepMonitors ? ` (${data.kpis.asleepMonitors} asleep)` : ''}.
+          </p>
+
           <DashboardTrendCharts dailyTrend={data.dailyTrend} days={data.days} />
 
           <CategoryLeaderboard

@@ -138,6 +138,11 @@ const ScorecardsPage: FC = () => {
             >
               How grades are calculated
             </Link>
+            . Asleep monitors are not included in category or network
+            statistics
+            {data?.summary.asleepMonitors
+              ? ` (${data.summary.asleepMonitors} asleep)`
+              : ''}
             .
           </p>
         </div>

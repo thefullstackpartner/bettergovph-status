@@ -88,10 +88,17 @@ const Home: FC = () => {
         return false;
       }
       if (
+        statusFilter === 'asleep' &&
+        m.checkCadence !== 'daily'
+      ) {
+        return false;
+      }
+      if (
         statusFilter !== 'all' &&
         statusFilter !== 'critical' &&
         statusFilter !== 'waf' &&
         statusFilter !== 'degraded' &&
+        statusFilter !== 'asleep' &&
         m.status !== statusFilter
       ) {
         return false;
@@ -294,6 +301,7 @@ const Home: FC = () => {
                   <option value="degraded">Degraded</option>
                   <option value="waf">Probe Blocked (WAF)</option>
                   <option value="up">Operational</option>
+                  <option value="asleep">Asleep (1x/day)</option>
                   <option value="unknown">Pending</option>
                 </select>
                 <ChevronDownIcon

@@ -9,6 +9,7 @@ export interface MonitorFilter {
   status?: Set<MonitorStatusFilter>;
   category?: string;
   tier?: 'critical' | 'standard';
+  cadence?: 'normal' | 'daily';
   q?: string;
 }
 
@@ -42,6 +43,9 @@ export function parseMonitorFilter(
   const tier = query('tier')?.trim().toLowerCase();
   if (tier === 'critical' || tier === 'standard') filter.tier = tier;
 
+  const cadence = query('cadence')?.trim().toLowerCase();
+  if (cadence === 'normal' || cadence === 'daily') filter.cadence = cadence;
+
   const q = query('q')?.trim().toLowerCase();
   if (q) filter.q = q.slice(0, 100);
 
@@ -56,6 +60,7 @@ export function filterMonitors<T extends SnapshotMonitor>(
     if (filter.status && !filter.status.has(m.status)) return false;
     if (filter.category && m.category !== filter.category) return false;
     if (filter.tier && m.tier !== filter.tier) return false;
+    if (filter.cadence && m.checkCadence !== filter.cadence) return false;
     if (filter.q) {
       const haystack = [m.name, m.agency, m.department ?? '', m.slug, m.url]
         .join(' ')

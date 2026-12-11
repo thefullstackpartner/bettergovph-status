@@ -9,24 +9,54 @@ import type {
 import { enabledMonitors, getMonitorBySlug } from './monitors';
 import { getActiveMaintenanceForSlug } from './maintenance';
 import { dispatchIncidentNotifications } from './notifications';
-import { recordChecks, recordFreshness } from './supabase';
+import {
+  fetchDailyOnlyStates,
+  recordChecks,
+  recordFreshness,
+  type DailyOnlyState,
+} from './supabase';
 
 export const BATCH_SIZE = 16;
 export const FRESHNESS_BATCH_SIZE = 8;
 export const MAX_QUEUE_SEND_BATCH = 100;
+/** 23.5 hours so 10-minute cron ticks do not drift forward each day. */
+export const DAILY_CHECK_INTERVAL_MS = 23.5 * 60 * 60 * 1000;
+
+export function isDailyCheckDue(
+  state: DailyOnlyState,
+  now = new Date()
+): boolean {
+  if (!state.lastCheckedAt) return true;
+  const lastMs = Date.parse(state.lastCheckedAt);
+  if (!Number.isFinite(lastMs)) return true;
+  return now.getTime() - lastMs >= DAILY_CHECK_INTERVAL_MS;
+}
 
 export function selectDueMonitors(
   monitors: MonitorDefinition[],
   now = new Date(),
-  tierFilter?: 'critical' | 'standard' | 'all'
+  tierFilter?: 'critical' | 'standard' | 'all',
+  dailyOnlyMap?: Map<string, DailyOnlyState>
 ): MonitorDefinition[] {
-  if (tierFilter === 'all') return monitors;
-  if (tierFilter === 'critical' || tierFilter === 'standard') {
-    return monitors.filter(m => m.tier === tierFilter);
-  }
   const minute = now.getUTCMinutes();
   const includeStandard = minute % 30 === 0;
-  return monitors.filter(m => m.tier === 'critical' || includeStandard);
+
+  return monitors.filter(m => {
+    const dailyState = dailyOnlyMap?.get(m.slug);
+    if (dailyState) {
+      if (tierFilter === 'all') return true;
+      if (tierFilter === 'critical' || tierFilter === 'standard') {
+        return m.tier === tierFilter && isDailyCheckDue(dailyState, now);
+      }
+      return isDailyCheckDue(dailyState, now);
+    }
+
+    if (tierFilter === 'all') return true;
+    if (tierFilter === 'critical' || tierFilter === 'standard') {
+      return m.tier === tierFilter;
+    }
+    return m.tier === 'critical' || includeStandard;
+  });
 }
 
 export function chunkArray<T>(items: T[], size: number): T[][] {
@@ -106,7 +136,13 @@ export async function runCycle(
   totalDue: number;
   batches: number;
 }> {
-  const allDue = selectDueMonitors(enabledMonitors, new Date(), options.tier);
+  const dailyOnlyMap = await fetchDailyOnlyStates(env);
+  const allDue = selectDueMonitors(
+    enabledMonitors,
+    new Date(),
+    options.tier,
+    dailyOnlyMap
+  );
   const offset = Math.max(0, options.offset ?? 0);
   let due = offset > 0 ? allDue.slice(offset) : allDue;
   if (options.limit && options.limit > 0) {

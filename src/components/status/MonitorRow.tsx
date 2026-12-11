@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react';
-import { formatMs, formatUptime } from '../../lib/format';
+import { formatDailyReason, formatMs, formatUptime } from '../../lib/format';
 import type { MonitorSummary } from '../../types';
 import StatusPill from './StatusPill';
 import FreshnessPill from './FreshnessPill';
@@ -37,6 +37,14 @@ const MonitorRow: FC<Props> = ({ monitor, granularity = 'hourly' }) => {
               className="border border-ed-navy/25 bg-ed-navy/5 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-ed-navy"
             >
               Critical
+            </span>
+          )}
+          {monitor.checkCadence === 'daily' && (
+            <span
+              title={formatDailyReason(monitor.dailyReason)}
+              className="border border-ed-rule bg-ed-paper-2 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-ed-ink-3"
+            >
+              Asleep · 1x/day
             </span>
           )}
           {(monitor.citizenReports?.count1h ?? 0) >= 3 && (

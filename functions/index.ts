@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
+import { logger } from 'hono/logger';
 import {
   onIncidentsRssRequest,
   onMonitorFeedRequest,
@@ -87,6 +88,7 @@ api.onError(onError);
 /** Root app: agent-discovery files at the site root + /api. */
 export const app = new Hono<AppEnv>();
 
+app.use('*', logger());
 app.use('*', rejectDisallowedOrigin);
 app.use('*', corsMiddleware);
 app.use('*', rateLimitMiddleware);

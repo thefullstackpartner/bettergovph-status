@@ -22,6 +22,8 @@ export interface SummaryDbPayload {
     last_error: string | null;
     last_colo: string | null;
     open_incident_id: number | null;
+    daily_only?: boolean;
+    daily_only_reason?: 'probe_blocked' | 'unreachable_30d' | null;
   }>;
   u24: Array<{
     monitor_slug: string;
@@ -72,6 +74,39 @@ export function getSupabase(env: Env): SupabaseClient {
   });
 }
 
+export interface DailyOnlyState {
+  lastCheckedAt: string | null;
+  reason: string | null;
+}
+
+export async function fetchDailyOnlyStates(
+  env: Env
+): Promise<Map<string, DailyOnlyState>> {
+  const supabase = getSupabase(env);
+  const { data, error } = await supabase.rpc('bgovph_get_check_cadence');
+  if (error) {
+    console.warn(`[scheduler] bgovph_get_check_cadence failed: ${error.message}`);
+    return new Map();
+  }
+  const map = new Map<string, DailyOnlyState>();
+  if (Array.isArray(data)) {
+    for (const row of data as Array<{
+      monitor_slug: string;
+      daily_only: boolean;
+      daily_only_reason: string | null;
+      last_checked_at: string | null;
+    }>) {
+      if (row.daily_only && row.monitor_slug) {
+        map.set(row.monitor_slug, {
+          lastCheckedAt: row.last_checked_at ?? null,
+          reason: row.daily_only_reason ?? null,
+        });
+      }
+    }
+  }
+  return map;
+}
+
 export async function recordChecks(
   env: Env,
   results: CheckResult[]
@@ -102,6 +137,8 @@ export interface ScorecardsDbPayload {
   days: number;
   monitors: Array<{
     monitor_slug: string;
+    daily_only?: boolean;
+    daily_only_reason?: 'probe_blocked' | 'unreachable_30d' | null;
     total: number;
     up: number;
     degraded: number;
@@ -136,6 +173,8 @@ export interface DashboardDbPayload {
   days: number;
   monitors: Array<{
     monitor_slug: string;
+    daily_only?: boolean;
+    daily_only_reason?: 'probe_blocked' | 'unreachable_30d' | null;
     total: number;
     up: number;
     degraded: number;

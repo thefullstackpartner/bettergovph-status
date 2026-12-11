@@ -428,6 +428,8 @@ describe('/api/monitors filtering', () => {
       },
       bars90d: [],
       hourly24h: [],
+      checkCadence: 'normal' as const,
+      dailyReason: null,
     };
     const list = [
       {

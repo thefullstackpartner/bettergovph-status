@@ -91,6 +91,16 @@ const monitorLiteProperties: Record<string, Schema> = {
     description: '% of non-down checks in the last 24h',
   }),
   avgMs24h: nullable('number'),
+  checkCadence: {
+    type: 'string',
+    enum: ['normal', 'daily'],
+    description:
+      'normal = standard tier interval; daily = Asleep monitor (checked once daily due to probe_blocked or unreachable_30d)',
+  },
+  dailyReason: nullable('string', {
+    enum: ['probe_blocked', 'unreachable_30d'],
+    description: 'Reason the monitor is marked Asleep (once-daily checks), if any',
+  }),
   freshness: ref('MonitorFreshness'),
 };
 
@@ -159,6 +169,12 @@ export function buildOpenApiSpec(site: string): Schema {
               name: 'tier',
               in: 'query',
               schema: { type: 'string', enum: ['critical', 'standard'] },
+            },
+            {
+              name: 'cadence',
+              in: 'query',
+              description: 'Filter by check cadence (`normal` or `daily` for Asleep monitors).',
+              schema: { type: 'string', enum: ['normal', 'daily'] },
             },
             {
               name: 'q',

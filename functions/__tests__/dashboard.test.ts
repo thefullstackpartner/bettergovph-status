@@ -123,4 +123,24 @@ describe('dashboard API & aggregation', () => {
 
     spy.mockRestore();
   });
+
+  it('excludes asleep (daily_only) monitors from network and category aggregates', () => {
+    const withAsleep: DashboardDbPayload = {
+      ...sampleDbPayload,
+      monitors: [
+        sampleDbPayload.monitors[0],
+        {
+          ...sampleDbPayload.monitors[1],
+          daily_only: true,
+          daily_only_reason: 'unreachable_30d',
+        },
+      ],
+    };
+
+    const result = buildDashboardPayload(withAsleep, '30d', 'all');
+    expect(result.kpis.asleepMonitors).toBe(1);
+    expect(result.kpis.totalChecks).toBe(1000);
+    expect(result.kpis.availabilityPct).toBe(100);
+    expect(result.monitors.find(m => m.slug === 'bir-efps')?.asleep).toBe(true);
+  });
 });

@@ -66,9 +66,11 @@ export function buildDashboardPayload(
   let networkDown = 0;
   let networkSumMs = 0;
   let networkMaxMs = 0;
+  let asleepMonitors = 0;
 
   const monitorRows = scopedMonitors.map(m => {
     const agg = dbMonitorMap.get(m.slug);
+    const asleep = Boolean(agg?.daily_only);
     const total = Number(agg?.total ?? 0);
     const up = Number(agg?.up ?? 0);
     const degraded = Number(agg?.degraded ?? 0);
@@ -78,13 +80,17 @@ export function buildDashboardPayload(
     const maxMs = Number(agg?.max_ms ?? 0);
     const incidentCount = Number(incidentByMonitorMap.get(m.slug) ?? 0);
 
-    networkTotalChecks += total;
-    networkUp += up;
-    networkWaf += waf;
-    networkDegraded += degraded;
-    networkDown += down;
-    networkSumMs += sumMs;
-    networkMaxMs = Math.max(networkMaxMs, maxMs);
+    if (asleep) {
+      asleepMonitors += 1;
+    } else {
+      networkTotalChecks += total;
+      networkUp += up;
+      networkWaf += waf;
+      networkDegraded += degraded;
+      networkDown += down;
+      networkSumMs += sumMs;
+      networkMaxMs = Math.max(networkMaxMs, maxMs);
+    }
 
     const denom = total || 1;
     return {
@@ -94,6 +100,7 @@ export function buildDashboardPayload(
       category: m.category,
       categoryName: categoryMap.get(m.category)?.name ?? m.category,
       tier: m.tier,
+      asleep,
       checksTotal: total,
       availabilityPct: total > 0 ? roundPct(((total - down) / denom) * 100) : 0,
       cleanUptimePct: total > 0 ? roundPct((up / denom) * 100) : 0,
@@ -124,6 +131,7 @@ export function buildDashboardPayload(
 
   for (const m of scopedMonitors) {
     const agg = dbMonitorMap.get(m.slug);
+    if (agg?.daily_only) continue;
     const acc = categoryAcc.get(m.category) ?? {
       monitorCount: 0,
       checksTotal: 0,
@@ -170,8 +178,9 @@ export function buildDashboardPayload(
     })
     .sort((a, b) => a.availabilityPct - b.availabilityPct);
 
-  const withChecks = monitorRows.filter(m => m.checksTotal > 0);
-  const rankingPool = withChecks.length > 0 ? withChecks : monitorRows;
+  const activeRows = monitorRows.filter(m => !m.asleep);
+  const withChecks = activeRows.filter(m => m.checksTotal > 0);
+  const rankingPool = withChecks.length > 0 ? withChecks : activeRows;
 
   const worstPerformers = [...rankingPool]
     .sort((a, b) => a.availabilityPct - b.availabilityPct || b.avgMs - a.avgMs)
@@ -195,7 +204,7 @@ export function buildDashboardPayload(
   const totalIncidents =
     tier === 'all'
       ? Number(dbData.incidents?.totalIncidents ?? 0)
-      : monitorRows.reduce((s, r) => s + r.incidentCount, 0);
+      : activeRows.reduce((s, r) => s + r.incidentCount, 0);
 
   const rawCauses = dbData.incidents?.topCauses ?? [];
   const causeDenom = rawCauses.reduce((s, c) => s + c.count, 0) || 1;
@@ -218,7 +227,8 @@ export function buildDashboardPayload(
     tier,
     isMock: false,
     kpis: {
-      totalMonitors: monitorRows.length,
+      totalMonitors: activeRows.length,
+      asleepMonitors,
       totalChecks: networkTotalChecks,
       availabilityPct:
         networkTotalChecks > 0

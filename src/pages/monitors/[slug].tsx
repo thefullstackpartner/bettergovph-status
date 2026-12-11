@@ -24,6 +24,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useMonitorHistory } from '../../hooks/useMonitorHistory';
 import { getMonitorDetail } from '../../lib/api';
 import {
+  formatDailyReason,
   formatFreshnessSignal,
   formatIncidentCause,
   formatManilaTimestamp,
@@ -141,6 +142,14 @@ const MonitorDetailPage: FC = () => {
                       className="border border-white/30 bg-white/10 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-white"
                     >
                       Critical
+                    </span>
+                  )}
+                  {m.checkCadence === 'daily' && (
+                    <span
+                      title={formatDailyReason(m.dailyReason)}
+                      className="border border-white/30 bg-white/10 px-1.5 py-0.5 font-mono-ed text-[10px] font-semibold uppercase tracking-[0.06em] text-white/90"
+                    >
+                      Asleep · 1x/day
                     </span>
                   )}
                 </div>

@@ -96,6 +96,8 @@ export interface MonitorSummary {
   lastColo: string | null;
   uptime24h: number | null;
   avgMs24h: number | null;
+  checkCadence?: 'normal' | 'daily';
+  dailyReason?: 'probe_blocked' | 'unreachable_30d' | null;
   maintenance?: MonitorMaintenance | null;
   citizenReports?: {
     count1h: number;
@@ -215,6 +217,7 @@ export interface ScorecardMonitorRow {
   category: string;
   categoryName: string;
   tier: MonitorTier;
+  asleep?: boolean;
   checksTotal: number;
   availabilityPct: number | null;
   cleanUptimePct: number | null;
@@ -251,6 +254,7 @@ export interface ScorecardsResponse {
   tier: DashboardTierFilter;
   summary: {
     totalMonitors: number;
+    asleepMonitors?: number;
     avgAvailabilityPct: number | null;
     totalIncidents: number;
     avgMttrSec: number | null;
@@ -261,6 +265,7 @@ export interface ScorecardsResponse {
 
 export interface DashboardKpis {
   totalMonitors: number;
+  asleepMonitors?: number;
   totalChecks: number;
   availabilityPct: number;
   cleanUptimePct: number;
@@ -315,6 +320,7 @@ export interface MonitorPerformanceRow {
   category: string;
   categoryName: string;
   tier: MonitorTier;
+  asleep?: boolean;
   checksTotal: number;
   availabilityPct: number;
   cleanUptimePct: number;

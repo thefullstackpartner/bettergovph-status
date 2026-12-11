@@ -20,6 +20,7 @@ function intro(): string {
 Key facts for agents:
 
 - Monitor statuses: \`up\` (operational), \`degraded\` (slow response > 3 s, or \`lastError: "waf_403"\` = probe blocked by the site's firewall — the site may still work in a browser), \`down\` (timeout, DNS/TLS/connection failure, HTTP error, maintenance page), \`unknown\` (no data yet).
+- Monitors that are probe-blocked (\`waf_403\`) or have had 0 successful checks in the past 30 days are dynamically marked **Asleep** (\`checkCadence: "daily"\`, checked once every 24h) and automatically wake up (\`"normal"\`) when a check succeeds. Asleep monitors are excluded from Dashboard and Scorecard aggregates.
 - A monitor flips to \`down\` on the 1st failed check; an incident opens after 2 consecutive \`down\` checks and resolves after 2 consecutive non-down checks.
 - Timestamps are ISO-8601 UTC. Daily rollups use Asia/Manila calendar days.
 - Every monitor has a stable \`slug\` (e.g. \`bir-orus\`); use it with the per-monitor endpoints.

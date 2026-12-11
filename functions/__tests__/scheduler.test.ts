@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BATCH_SIZE, chunkArray, selectDueMonitors } from '../lib/scheduler';
+import {
+  BATCH_SIZE,
+  chunkArray,
+  isDailyCheckDue,
+  selectDueMonitors,
+} from '../lib/scheduler';
+import type { DailyOnlyState } from '../lib/supabase';
 import type { MonitorDefinition } from '../types';
 
 const sample: MonitorDefinition[] = [
@@ -38,5 +44,56 @@ describe('scheduler tiering and batching', () => {
     const items = Array.from({ length: 85 }, (_, i) => i);
     const chunks = chunkArray(items, BATCH_SIZE);
     expect(chunks.map(c => c.length)).toEqual([16, 16, 16, 16, 16, 5]);
+  });
+});
+
+describe('daily-only deferred monitor scheduling', () => {
+  it('skips daily-only monitors checked less than 23.5 hours ago', () => {
+    const now = new Date('2026-11-24T12:30:00Z');
+    const dailyOnlyMap = new Map<string, DailyOnlyState>([
+      [
+        'crit-1',
+        { lastCheckedAt: '2026-11-24T00:00:00Z', reason: 'probe_blocked' },
+      ],
+      [
+        'std-1',
+        { lastCheckedAt: '2026-11-23T15:00:00Z', reason: 'unreachable_30d' },
+      ],
+    ]);
+
+    const due = selectDueMonitors(sample, now, undefined, dailyOnlyMap);
+    expect(due).toEqual([]);
+  });
+
+  it('includes daily-only monitors once 23.5 hours have elapsed even off the 30-minute mark', () => {
+    const now = new Date('2026-11-24T12:10:00Z');
+    const dailyOnlyMap = new Map<string, DailyOnlyState>([
+      [
+        'std-1',
+        { lastCheckedAt: '2026-11-23T12:30:00Z', reason: 'unreachable_30d' },
+      ],
+    ]);
+
+    const due = selectDueMonitors(sample, now, undefined, dailyOnlyMap);
+    expect(due.map(m => m.slug)).toEqual(['crit-1', 'std-1']);
+  });
+
+  it('treats missing or invalid lastCheckedAt as due immediately', () => {
+    const now = new Date('2026-11-24T12:00:00Z');
+    expect(isDailyCheckDue({ lastCheckedAt: null, reason: 'probe_blocked' }, now)).toBe(true);
+    expect(isDailyCheckDue({ lastCheckedAt: 'invalid-date', reason: 'probe_blocked' }, now)).toBe(true);
+  });
+
+  it('allows tierFilter=all to include daily-only monitors for manual triggers', () => {
+    const now = new Date('2026-11-24T12:10:00Z');
+    const dailyOnlyMap = new Map<string, DailyOnlyState>([
+      [
+        'crit-1',
+        { lastCheckedAt: '2026-11-24T12:00:00Z', reason: 'probe_blocked' },
+      ],
+    ]);
+
+    const due = selectDueMonitors(sample, now, 'all', dailyOnlyMap);
+    expect(due.map(m => m.slug)).toEqual(['crit-1', 'std-1']);
   });
 });

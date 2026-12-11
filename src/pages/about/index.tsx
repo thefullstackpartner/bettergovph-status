@@ -102,6 +102,15 @@ const AboutPage: FC = () => {
               <code>:30</code>, <code>:45</code>).
             </li>
             <li>
+              <strong>Asleep portals (once-daily interval):</strong> Monitors
+              are dynamically marked <strong>Asleep</strong> (checked once every
+              24 hours) if their latest check was probe-blocked (WAF{' '}
+              <code>403</code>) or if they have had zero successful checks in
+              the past 30 days. Asleep monitors automatically wake up and
+              return to their normal interval as soon as a check succeeds, and
+              are excluded from Dashboard and Scorecard aggregate statistics.
+            </li>
+            <li>
               <strong>Operational:</strong> HTTP 2xx or 3xx response within
               3,000 ms, with no maintenance notice detected.
             </li>

@@ -71,6 +71,8 @@ export interface SummarySnapshot {
     lastColo: string | null;
     uptime24h: number | null;
     avgMs24h: number | null;
+    checkCadence: 'normal' | 'daily';
+    dailyReason: 'probe_blocked' | 'unreachable_30d' | null;
     maintenance?: MonitorMaintenance | null;
     citizenReports?: {
       count1h: number;
@@ -170,6 +172,11 @@ export async function buildSummarySnapshot(
         ? Math.round((u24.ok_24h / u24.total_24h) * 10000) / 100
         : null;
 
+    const checkCadence: 'normal' | 'daily' = st?.daily_only ? 'daily' : 'normal';
+    const dailyReason: 'probe_blocked' | 'unreachable_30d' | null = st?.daily_only
+      ? (st.daily_only_reason ?? null)
+      : null;
+
     return {
       slug: m.slug,
       name: m.name,
@@ -187,6 +194,8 @@ export async function buildSummarySnapshot(
       lastColo: st?.last_colo ?? null,
       uptime24h,
       avgMs24h: u24?.avg_ms_24h ?? null,
+      checkCadence,
+      dailyReason,
       maintenance: getMonitorMaintenance(m.slug, now),
       citizenReports: reportsBySlug.get(m.slug) ?? { count1h: 0, count24h: 0 },
       freshness: {

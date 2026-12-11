@@ -167,4 +167,33 @@ describe('Scorecards & CSV export', () => {
     const csvText = await csvRes.text();
     expect(csvText).toContain(firstSlug);
   });
+
+  it('excludes asleep (daily_only) monitors from scorecard summary and category aggregates', () => {
+    const payload = buildScorecardsPayload(
+      {
+        days: 30,
+        monitors: [
+          {
+            monitor_slug: firstSlug,
+            daily_only: true,
+            daily_only_reason: 'probe_blocked',
+            total: 100,
+            up: 0,
+            degraded: 0,
+            waf: 100,
+            down: 0,
+            sum_ms: 20_000,
+            max_ms: 500,
+          },
+        ],
+        incidents: [],
+      },
+      '30d',
+      'all'
+    );
+
+    expect(payload.summary.asleepMonitors).toBe(1);
+    expect(payload.summary.avgAvailabilityPct).toBeNull();
+    expect(payload.monitors.find(m => m.slug === firstSlug)?.asleep).toBe(true);
+  });
 });
